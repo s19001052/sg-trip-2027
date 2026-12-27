@@ -1233,8 +1233,8 @@
     const CATEGORIES = ["餐飲", "交通", "門票", "住宿", "購物", "其他"];
     const PAYERS = ["璟煜", "瑋雯", "阿公", "阿嬤"];
     const CURRENCIES = [
-      { code: "SGD", label: "SGD 新幣 (24.5)", defaultFx: 24.5 },
-      { code: "TWD", label: "TWD 台幣 (1)", defaultFx: 1 }
+      { code: "SGD", name: "SGD 新幣", defaultFx: 24.5 },
+      { code: "TWD", name: "TWD 台幣", defaultFx: 1 }
     ];
 
     const ITINERARY_DAYS = [
@@ -1485,6 +1485,8 @@
       isSubmitting: false,
       pendingClientTxId: null,
       deletingIds: new Set(),
+      fxRates: { SGD: 24.5, TWD: 1 },
+      fxRateManuallyEdited: false,
       form: {
         category: "餐飲",
         payer: "璟煜",
@@ -1657,6 +1659,34 @@
       return sortExpensesNewestFirst([...seen.values(), ...withoutId]);
     }
 
+    function getFxRateForCurrency(code) {
+      const key = String(code || "SGD").toUpperCase();
+      const synced = Number(state.fxRates[key]);
+      if (Number.isFinite(synced) && synced > 0) return synced;
+      const fallback = CURRENCIES.find((c) => c.code === key);
+      return fallback ? fallback.defaultFx : 1;
+    }
+
+    function applyCloudCurrencies(currenciesObj) {
+      if (!currenciesObj || typeof currenciesObj !== "object") return false;
+      let changed = false;
+      for (const [rawCode, rawRate] of Object.entries(currenciesObj)) {
+        const code = String(rawCode || "").trim().toUpperCase();
+        const rate = Number(rawRate);
+        if ((code === "SGD" || code === "TWD") && Number.isFinite(rate) && rate > 0) {
+          if (state.fxRates[code] !== rate) {
+            state.fxRates[code] = rate;
+            changed = true;
+          }
+        }
+      }
+      if (!state.fxRateManuallyEdited) {
+        el.inputFxRate.value = String(getFxRateForCurrency(state.form.currency));
+        updateTwdPreview();
+      }
+      return changed;
+    }
+
     // ==================== 本機快取 (localStorage) ====================
     function loadCache() {
       try {
@@ -1673,6 +1703,14 @@
           if (meta && meta.lastSyncedAt) {
             state.lastSyncedAt = meta.lastSyncedAt;
           }
+          if (meta && meta.fxRates && typeof meta.fxRates === "object") {
+            for (const code of ["SGD", "TWD"]) {
+              const rate = Number(meta.fxRates[code]);
+              if (Number.isFinite(rate) && rate > 0) {
+                state.fxRates[code] = rate;
+              }
+            }
+          }
         }
       } catch (err) {
         console.warn("讀取 localStorage 快取失敗：", err);
@@ -1683,7 +1721,8 @@
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(state.expenses));
         localStorage.setItem(CACHE_META_KEY, JSON.stringify({
-          lastSyncedAt: state.lastSyncedAt
+          lastSyncedAt: state.lastSyncedAt,
+          fxRates: state.fxRates
         }));
       } catch (err) {
         console.warn("寫入 localStorage 快取失敗：", err);
@@ -1746,6 +1785,10 @@
           throw new Error(json.error || json.message || "雲端讀取失敗");
         }
 
+        if (json && json.currencies) {
+          applyCloudCurrencies(json.currencies);
+        }
+
         const rows = extractRowsFromResponse(json)
           .map(normalizeExpense)
           .filter(Boolean);
@@ -1754,6 +1797,7 @@
         state.lastSyncedAt = new Date().toISOString();
         saveCache();
         setSyncState("synced");
+        renderFormControls();
         renderExpenseViews();
       } catch (err) {
         console.error("雲端讀取失敗：", err);
@@ -1945,16 +1989,19 @@
         </button>
       `).join("");
 
-      // 幣別選擇
-      el.currencyChoices.innerHTML = CURRENCIES.map((c) => `
+      // 幣別選擇（顯示來自 Settings 分頁的即時匯率）
+      el.currencyChoices.innerHTML = CURRENCIES.map((c) => {
+        const rate = getFxRateForCurrency(c.code);
+        return `
         <button type="button"
           class="choice-btn num ${state.form.currency === c.code ? "active" : ""}"
           data-currency="${escapeHtml(c.code)}"
           role="radio"
           aria-checked="${state.form.currency === c.code}">
-          ${escapeHtml(c.label)}
+          ${escapeHtml(`${c.name} (${rate})`)}
         </button>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function updateTwdPreview() {
@@ -2052,10 +2099,12 @@
         setSyncState("synced");
         renderExpenseViews();
 
-        // 清空品項、金額與備註，保留日期、付款人與幣別方便連續記帳
+        // 清空品項、金額與備註，恢復預設匯率快照，保留日期、付款人與幣別方便連續記帳
         el.inputItem.value = "";
         el.inputAmountRaw.value = "";
         el.inputNote.value = "";
+        state.fxRateManuallyEdited = false;
+        el.inputFxRate.value = String(getFxRateForCurrency(state.form.currency));
         updateTwdPreview();
 
         showFeedback("success", `已成功寫入雲端：${record.item}（${formatTwd(record.amount_twd)}）`);
@@ -2305,6 +2354,7 @@
       // 手動同步按鈕
       el.syncBtn.addEventListener("click", () => {
         clearFeedback();
+        state.fxRateManuallyEdited = false;
         fetchCloudExpenses({ silent: false });
       });
 
@@ -2359,16 +2409,14 @@
         renderFormControls();
       });
 
-      // 幣別按鈕（切換時自動更新預設匯率）
+      // 幣別按鈕（切換時自動更新為 Settings 分頁的最新預設匯率）
       el.currencyChoices.addEventListener("click", (e) => {
         const btn = e.target.closest(".choice-btn");
         if (!btn) return;
         const code = btn.dataset.currency;
         state.form.currency = code;
-        const found = CURRENCIES.find((c) => c.code === code);
-        if (found) {
-          el.inputFxRate.value = String(found.defaultFx);
-        }
+        state.fxRateManuallyEdited = false;
+        el.inputFxRate.value = String(getFxRateForCurrency(code));
         state.pendingClientTxId = null;
         renderFormControls();
         updateTwdPreview();
@@ -2380,6 +2428,7 @@
         updateTwdPreview();
       });
       el.inputFxRate.addEventListener("input", () => {
+        state.fxRateManuallyEdited = true;
         state.pendingClientTxId = null;
         updateTwdPreview();
       });
@@ -2409,13 +2458,14 @@
     function init() {
       el.inputDate.value = getDefaultTripDate();
       loadCache();
+      el.inputFxRate.value = String(getFxRateForCurrency(state.form.currency));
       renderItinerary();
       renderFormControls();
       updateTwdPreview();
       renderExpenseViews();
       bindEvents();
 
-      // 啟動時自動從雲端拉取最新資料（同時畫面已先呈現本機快取）
+      // 啟動時自動從雲端拉取最新資料與 Settings 匯率（同時畫面已先呈現本機快取）
       fetchCloudExpenses({ silent: true });
     }
 
