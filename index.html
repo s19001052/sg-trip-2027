@@ -586,6 +586,12 @@
       border: 1px solid #fecaca;
     }
 
+    .feedback-banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
+    }
+
     /* Filter Bar & Expense List */
     .filter-bar {
       display: flex;
@@ -677,6 +683,9 @@
     .expense-amounts {
       text-align: right;
       flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
     }
 
     .expense-twd {
@@ -689,6 +698,37 @@
       font-size: 0.75rem;
       color: var(--ink-muted);
       margin-top: 2px;
+    }
+
+    .expense-delete-btn {
+      margin-top: 8px;
+      padding: 4px 9px;
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #b91c1c;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .expense-delete-btn:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+
+    .expense-delete-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .list-feedback {
+      margin-bottom: 12px;
     }
 
     .empty-state {
@@ -1023,6 +1063,7 @@
             </select>
           </div>
 
+          <div id="list-feedback" class="feedback-banner list-feedback" role="status" aria-live="polite"></div>
           <div id="expense-list" class="expense-list"></div>
           <p id="cache-status-note" class="footer-note"></p>
         </div>
@@ -1190,6 +1231,7 @@
       syncState: "idle", // idle | syncing | synced | offline
       isSubmitting: false,
       pendingClientTxId: null,
+      deletingIds: new Set(),
       form: {
         category: "餐飲",
         payer: "璟煜",
@@ -1220,6 +1262,7 @@
       filterDate: document.getElementById("filter-date"),
       filterCategory: document.getElementById("filter-category"),
       listCount: document.getElementById("list-count"),
+      listFeedback: document.getElementById("list-feedback"),
       expenseList: document.getElementById("expense-list"),
       cacheStatusNote: document.getElementById("cache-status-note"),
       summaryTotalTwd: document.getElementById("summary-total-twd"),
@@ -1500,6 +1543,39 @@
       }
     }
 
+    async function deleteExpenseFromCloud(clientTxId) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: "delete",
+          client_tx_id: clientTxId
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const text = await res.text();
+      if (!text) return { ok: true };
+
+      try {
+        const json = JSON.parse(text);
+        if (json && (json.ok === false || json.status === "error")) {
+          throw new Error(json.error || json.message || "雲端回傳刪除失敗");
+        }
+        return json;
+      } catch (err) {
+        if (err instanceof SyntaxError) {
+          return { ok: true, raw: text };
+        }
+        throw err;
+      }
+    }
+
     // ==================== 分頁切換 ====================
     function switchTab(tabName) {
       state.activeTab = tabName;
@@ -1754,6 +1830,64 @@
       el.filterCategory.value = CATEGORIES.includes(currentCatVal) ? currentCatVal : "all";
     }
 
+    function showListFeedback(type, message) {
+      el.listFeedback.className = `feedback-banner list-feedback show ${type}`;
+      el.listFeedback.textContent = message;
+    }
+
+    function clearListFeedback() {
+      el.listFeedback.className = "feedback-banner list-feedback";
+      el.listFeedback.textContent = "";
+    }
+
+    async function handleDeleteExpense(clientTxId) {
+      if (!clientTxId) {
+        showListFeedback("warn", "這筆舊紀錄沒有交易編號（client_tx_id），請直接到 Google 試算表刪除。");
+        return;
+      }
+      if (state.deletingIds.has(clientTxId)) return;
+
+      const target = state.expenses.find((r) => r.client_tx_id === clientTxId);
+      if (!target) return;
+
+      const confirmed = window.confirm(
+        `確定要刪除這筆花費嗎？\n\n${target.date}｜${target.item}（${formatTwd(target.amount_twd)}）\n刪除後將同步從雲端試算表移除。`
+      );
+      if (!confirmed) return;
+
+      clearListFeedback();
+      state.deletingIds.add(clientTxId);
+      renderExpenseList();
+
+      try {
+        const result = await deleteExpenseFromCloud(clientTxId);
+        await fetchCloudExpenses({ silent: true });
+
+        const stillExists = state.expenses.some((r) => r.client_tx_id === clientTxId);
+        if (state.syncState === "synced" && !stillExists) {
+          showListFeedback("success", `已從雲端刪除：${target.item}（${formatTwd(target.amount_twd)}）`);
+        } else if (state.syncState === "synced" && stillExists) {
+          showListFeedback(
+            "warn",
+            "雲端試算表尚未移除此筆紀錄。請確認 Apps Script 的 doPost(e) 已支援 action === \"delete\" 並發佈為「新版本」。"
+          );
+        } else if (result && result.deleted) {
+          state.expenses = state.expenses.filter((r) => r.client_tx_id !== clientTxId);
+          saveCache();
+          renderExpenseViews();
+          showListFeedback("success", `已刪除：${target.item}（${formatTwd(target.amount_twd)}）`);
+        } else {
+          showListFeedback("warn", "已送出刪除請求，但無法驗證雲端狀態，請點擊右上角「同步雲端」確認。");
+        }
+      } catch (err) {
+        console.error("刪除雲端花費失敗：", err);
+        showListFeedback("error", `刪除失敗（${err.message}），請確認網路與 Apps Script 設定後重試。`);
+      } finally {
+        state.deletingIds.delete(clientTxId);
+        renderExpenseList();
+      }
+    }
+
     function renderExpenseList() {
       const dateFilter = el.filterDate.value || "all";
       const catFilter = el.filterCategory.value || "all";
@@ -1776,7 +1910,9 @@
         return;
       }
 
-      el.expenseList.innerHTML = filtered.map((row) => `
+      el.expenseList.innerHTML = filtered.map((row) => {
+        const isDeleting = Boolean(row.client_tx_id && state.deletingIds.has(row.client_tx_id));
+        return `
         <article class="expense-item">
           <div class="expense-main">
             <div class="expense-tags">
@@ -1792,9 +1928,17 @@
             <div class="expense-raw">
               ${escapeHtml(formatRawAmount(row.amount_raw, row.currency))}${row.currency === "SGD" ? ` × ${row.fx_rate}` : ""}
             </div>
+            <button type="button"
+              class="expense-delete-btn"
+              data-delete-id="${escapeHtml(row.client_tx_id)}"
+              aria-label="刪除 ${escapeHtml(row.item)}"
+              ${isDeleting ? "disabled" : ""}>
+              ${isDeleting ? "刪除中…" : "刪除"}
+            </button>
           </div>
         </article>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function renderSummary() {
@@ -1985,6 +2129,13 @@
       // 明細篩選
       el.filterDate.addEventListener("change", renderExpenseList);
       el.filterCategory.addEventListener("change", renderExpenseList);
+
+      // 刪除單筆花費
+      el.expenseList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".expense-delete-btn");
+        if (!btn) return;
+        handleDeleteExpense(btn.dataset.deleteId || "");
+      });
     }
 
     // ==================== 初始化 ====================
