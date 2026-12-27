@@ -325,27 +325,43 @@
       background: #d2ede8;
     }
 
+    .day-transport {
+      margin: 0 0 12px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .day-transport strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
     .timeline {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
     .timeline-item {
       display: grid;
-      grid-template-columns: 58px 1fr;
+      grid-template-columns: 78px 1fr;
       gap: 10px;
       align-items: start;
     }
 
     .timeline-time {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--primary);
       padding-top: 2px;
+      line-height: 1.35;
     }
 
     .timeline-body h4 {
@@ -353,12 +369,91 @@
       font-size: 0.92rem;
       font-weight: 600;
       color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .event-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+    }
+
+    .event-tag.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid var(--warn-border);
     }
 
     .timeline-body p {
       margin: 3px 0 0;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .guide-details {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .guide-details summary {
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-ink);
+      background: var(--primary-soft);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .guide-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-details summary::after {
+      content: "展開";
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .guide-details[open] summary::after {
+      content: "收合";
+    }
+
+    .guide-list {
+      margin: 0;
+      padding: 10px 12px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-list li {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      padding-left: 10px;
+      border-left: 2px solid var(--primary);
+    }
+
+    .guide-list strong {
+      color: var(--ink);
+      font-weight: 700;
     }
 
     .alert-box {
@@ -952,10 +1047,11 @@
               <p>兼顧阿公阿嬤舒適步調與親子放電，重點搶票與身高限制已標註。</p>
             </div>
           </div>
-          <div class="trip-meta-strip">
+          <div class="trip-meta-strip num">
+            <span class="trip-meta-chip">去程 1/28 12:55 高雄 → 17:15 T3</span>
+            <span class="trip-meta-chip">回程 2/2 18:35 T3 → 22:55 高雄</span>
             <span class="trip-meta-chip">D1–D3 Furama City Centre</span>
             <span class="trip-meta-chip">D4–D5 金沙酒店 MBS</span>
-            <span class="trip-meta-chip">D6 18:35 返高雄</span>
           </div>
         </div>
 
@@ -1146,78 +1242,235 @@
         day: "D1",
         date: "2027-01-28",
         dateLabel: "1/28（四）",
-        title: "抵達新加坡・牛車水輕鬆適應",
-        stay: "住宿：Furama City Centre（富麗華城市中心）",
-        alert: "預約機場包車於樟宜機場 T3 接機，直接送達 Furama City Centre，長輩與小孩免拖行李轉乘地鐵。",
+        title: "抵達新加坡・入住富麗華・牛車水晚餐",
+        stay: "住宿：Furama City Centre（富麗華城市中心｜牛車水精華地段）",
+        transport: "樟宜機場 T3 入境大廳搭乘預約好的大型 9 人座包車直達飯店，車程約 25–30 分鐘，省去扛行李轉地鐵的疲勞。",
+        alert: "在樟宜機場別忘記兩件事：① 買小孩 EZ-Link 卡、② 領取 SIM 卡！",
         events: [
-          { time: "午後", title: "抵達樟宜機場 T3", desc: "通關領行李、開啟網路卡／eSIM，前往接機點會合包車司機。" },
-          { time: "下午", title: "包車前往 Furama City Centre", desc: "辦理 Check-in 放行李、稍作梳洗休息，讓阿公阿嬤與小朋友恢復體力。" },
-          { time: "傍晚", title: "牛車水／克拉碼頭散步與晚餐", desc: "步行即可抵達牛車水周邊，品嚐肉骨茶、海南雞飯或熟食中心美食，輕鬆迎接旅程第一晚。" }
+          {
+            time: "12:55–17:15",
+            title: "高雄出發 → 抵達新加坡樟宜機場 T3",
+            tag: "機場必辦",
+            tagType: "warn",
+            desc: "12:55 從高雄起飛，約 17:15 抵達樟宜機場 T3。通關領行李後，記得在機場購買小孩 EZ-Link 卡並領取 SIM 卡。"
+          },
+          {
+            time: "17:45–18:30",
+            title: "大型 9 人座包車 → Furama City Centre 入住",
+            desc: "包車約 25–30 分鐘直達飯店辦理入住。飯店位於牛車水精華地段，步行幾分鐘即達地鐵站，周邊餐飲機能極佳。"
+          },
+          {
+            time: "19:30",
+            title: "牛車水（Chinatown）簡單晚餐與休息",
+            desc: "在牛車水周邊輕鬆享用晚餐、適應環境，早點回房休息儲備隔天體力。"
+          }
         ]
       },
       {
         day: "D2",
         date: "2027-01-29",
         dateLabel: "1/29（五）",
-        title: "聖淘沙海島日・滑車、海洋館與時光之翼",
+        title: "聖淘沙悠閒玩・斜坡滑車、海洋生態館、時光之翼",
         stay: "住宿：Furama City Centre",
-        alert: "中午最熱時段安排在室內冷氣的海洋生態館，三代同堂不曬太陽；時光之翼建議提前 20 分鐘入座。",
+        transport: "搭地鐵至 HarbourFront（港灣站），到 VivoCity（怡豐城）3 樓轉乘聖淘沙捷運（Sentosa Express）入島；或直接叫 Grab 入島更省力。",
+        alert: "時光之翼（Wings of Time）每日 19:40 與 20:40 兩場、演出約 20 分鐘，建議提前 15–30 分鐘到場入座。",
         events: [
-          { time: "上午", title: "前進聖淘沙・Skyline Luge 斜坡滑車", desc: "體驗天際線斜坡滑車與空中吊椅，親子超放電；長輩可視體力選擇輕鬆遊覽或同樂。" },
-          { time: "下午", title: "新加坡海洋生態館", desc: "走進世界級巨型海底觀景窗，室內冷氣舒適平坦，適合推車與長輩慢慢欣賞海洋生物。" },
-          { time: "19:40", title: "Wings of Time 時光之翼", desc: "海濱戶外水舞、雷射與煙火燈光秀，震撼收尾聖淘沙一日行程後返回飯店。" }
+          {
+            time: "10:00–12:30",
+            title: "Skyline Luge Singapore（斜坡滑車＆空中吊椅）",
+            tag: "老少咸宜",
+            desc: "刺激又安全的人氣活動！長輩可選擇較平緩的滑道，或與孫子同車共乘享受親子樂趣。"
+          },
+          {
+            time: "12:30–14:00",
+            title: "聖淘沙午餐與歇腳",
+            desc: "在聖淘沙美食街或 Beach Station 附近用餐吹冷氣休息，避開正午高溫。"
+          },
+          {
+            time: "14:00–17:00",
+            title: "新加坡海洋生態館",
+            tag: "室內冷氣",
+            desc: "午後最熱時段安排室內海洋生態館，動線平坦有冷氣，三代慢慢欣賞海底奇觀與巨型觀景窗。"
+          },
+          {
+            time: "19:40 / 20:40",
+            title: "Wings of Time 時光之翼燈光水舞秀",
+            tag: "提前入座",
+            tagType: "warn",
+            desc: "海濱戶外水舞、雷射與煙火秀（每日兩場 19:40、20:40，全長約 20 分鐘），建議提前 15–30 分鐘入場佔好位。"
+          }
         ]
       },
       {
         day: "D3",
         date: "2027-01-30",
         dateLabel: "1/30（六）",
-        title: "萬態雙園日・動物園與河川生態園",
-        stay: "住宿：Furama City Centre",
-        alert: "【重要提醒】12:30 準時線上搶 14:30《Once Upon A River》座位！另外河川生態園亞馬遜探索遊船有 106 cm 身高限制，需留意小朋友身高。",
+        title: "萬態雙園日・新加坡動物園 ＋ 河川生態園",
+        stay: "住宿：Furama City Centre｜晚餐推薦：牛車水松發肉骨茶",
+        transport: "07:50 從富麗華飯店搭預約好的 Grab 9 人座直達 Mandai Wildlife EAST（車程約 30 分鐘，對長輩最舒適）；備案：地鐵 Khatib（卡迪站）轉 Mandai Khatib Shuttle。",
+        alert: "【雙園兩大關鍵】① 12:30 準時線上搶 14:30《Once Upon A River》（若改看 16:30 壓軸場則為 14:30 搶票，嬰幼兒也算 1 名額）② 亞馬遜探索遊船需滿 106 cm（106–135 cm 需成人陪同，額外 S$5/人，遇雷雨暫停）。",
         events: [
-          { time: "上午", title: "新加坡動物園・Splash Safari", desc: "善用園區導覽車減少步行距離，欣賞精彩海獅 Splash Safari 演出與熱帶雨林動物。" },
-          { time: "12:30", title: "準時搶 14:30 Once Upon A River 座位", desc: "設好手機鬧鐘！於開演前 2 小時線上預訂河川生態園人氣表演座位。" },
-          { time: "下午", title: "河川生態園（River Wonders）", desc: "探訪大熊貓竹林與巨型水族箱；留意亞馬遜探索遊船 106 cm 身高限制，安排合適人選搭乘，14:30 觀賞 Once Upon A River。" }
+          {
+            time: "07:50",
+            title: "富麗華飯店出發 → Mandai Wildlife EAST",
+            tag: "08:30 入園",
+            desc: "搭乘預約好的 Grab 9 人座直達園區（約 30 分鐘），建議 08:30 開園即入場，趁上午涼快先逛全戶外的新加坡動物園。"
+          },
+          {
+            time: "08:30–10:15",
+            title: "新加坡動物園（前段巡禮）",
+            desc: "先看入口附近水獺、樹冠小徑（Treetops Trail）、自由活動紅毛猩猩區與白老虎，也可先搭遊園車抓重點看動物。務必於 10:10 前抵達邵氏基金表演劇場（Shaw Foundation Amphitheatre）找遮蔭位。"
+          },
+          {
+            time: "10:30–10:50",
+            title: "Splash Safari（海獅／海洋動物表演）",
+            tag: "必看主秀",
+            tagType: "warn",
+            desc: "看加州海獅頂球與跳水（每日 10:30、17:00 兩場）。前排互動區會被潑水，帶小孩與長輩建議坐中後排！若想換口味，同場地 12:00 另有《雨林大反擊 Into The Wild》。"
+          },
+          {
+            time: "11:00–12:00",
+            title: "遊園車跳站：原野非洲・脆弱森林・靈長類＆大象園",
+            tag: "Tram 省力",
+            desc: "看完秀後在劇場旁 Tram Station 2 搭免費遊園車直達最深處 Station 3／Station 4，順下坡往回逛原野非洲（獅子、白犀牛、長頸鹿；10:45＆13:50 長頸鹿餵食需先官網預約）、室內生態圓頂「脆弱森林」（避開正午日照看樹懶與狐猴）、靈長類區與亞洲大象園，順路往出口移動。"
+          },
+          {
+            time: "12:00–13:15",
+            title: "兩園交界午餐吹冷氣 ＋ 12:30 準時搶預約！",
+            tag: "12:30 搶位",
+            tagType: "warn",
+            desc: "直接出動物園，在兩園之間的 Mandai Wildlife EAST 餐飲區（Ah Meng Kitchen、肯德基、Starbucks）用餐吹冷氣徹底休息 1 小時。12:30 準時打開 Mandai Booking Portal 搶 14:30《Once Upon A River》座位（開演前 2 小時開放免費預約）。"
+          },
+          {
+            time: "13:15–14:15",
+            title: "進入河川生態園（前半段：世界大河＆大熊貓竹林）",
+            tag: "冷氣遮蔭",
+            desc: "兩園入口步行僅 2–3 分鐘！全程單向環形且幾乎都有遮雨棚，依序逛密西西比河、剛果河、尼羅河、恆河與湄公河展區（巨型鯰魚、中華鱘），再走進冷氣超涼的大熊貓竹林（Giant Panda Forest）看大熊貓與小熊貓。"
+          },
+          {
+            time: "14:30–14:50",
+            title: "Once Upon A River（河川奇遇表演）",
+            tag: "提前 15 分",
+            tagType: "warn",
+            desc: "於水上廣場（Boat Plaza）觀賞 14:30 場次（每日 11:30、14:30、16:30 三場；採強制線上免費預約制，嬰幼兒也算 1 個名額，需提前 15 分鐘到場）。"
+          },
+          {
+            time: "15:00–16:30",
+            title: "亞馬遜河探索遊船 ＆ 亞馬遜洪溢林（海牛）",
+            tag: "106cm 船限",
+            tagType: "warn",
+            desc: "過橋進入亞馬遜區：先搭「亞馬遜河探索遊船（Amazon River Quest）」（現場加購 S$5/人、最後搭乘 17:30；滿 106 cm 才可搭，106–135 cm 需成人陪同，遇雷雨會暫停；長輩不坐船也可輕鬆走步道），接著進壯觀的「亞馬遜洪溢林」巨型水族箱看海牛、水豚與巨獺。"
+          },
+          {
+            time: "16:45–17:15",
+            title: "離園返市區（或 16:30／17:00 備案收尾）",
+            desc: "直接搭車回市區最省力，晚餐可在牛車水享用道地肉骨茶（如松發肉骨茶）。若要看 17:00 第二場海獅秀，需留在動物園側並與回程車確認接送點。"
+          }
+        ],
+        guideTitle: "萬態雙園必記攻略（營業時間・動線・搶票・備案）",
+        guideOpen: true,
+        guides: [
+          { label: "雙園省力口訣", text: "上午先逛全戶外「新加坡動物園」，下午轉戰遮蔭與冷氣區多的「河川生態園」，避開正午烈日與午後陣雨；兩園入口相距僅步行 2–3 分鐘。" },
+          { label: "營業時間", text: "新加坡動物園 08:30–18:00｜河川生態園 09:00/10:00–18:00（最後入園 17:00；依當日官網為準）。" },
+          { label: "表演搶票時間", text: "《Once Upon A River》每日 11:30、14:30、16:30，開演前 2 小時開放 Mandai 官網免費預約 → 看 14:30 場「12:30 搶」、改看 16:30 壓軸場則「14:30 搶」（嬰幼兒也算 1 名額，提前 15 分鐘報到）。" },
+          { label: "遊園車（Tram）跳站", text: "看完 10:30 海獅秀後，從劇場旁 Station 2 搭免費遊園車直達深處 Station 3／Station 4，再順下坡輕鬆往回逛原野非洲、脆弱森林、大象園，大幅省腳力。" },
+          { label: "亞馬遜探索船規則", text: "需額外加購 S$5/人（最後搭乘 17:30）；身高須滿 106 cm，106–135 cm 須成人陪同；遇雷雨將暫停開放。" },
+          { label: "幼童戲水區備案", text: "動物園內 KidzWorld 戲水區建議別停留太久，以免壓縮下午河川生態園看大熊貓、搭船與看秀的時間。" }
         ]
       },
       {
         day: "D4",
         date: "2027-01-31",
         dateLabel: "1/31（日）",
-        title: "轉住金沙 MBS・濱海灣花園與超級樹",
+        title: "轉住金沙 MBS・濱海灣花園・超級樹＆水舞秀",
         stay: "住宿：濱海灣金沙酒店（Marina Bay Sands）",
-        alert: "上午退房後搭計程車／包車直達 MBS 寄放行李並辦理入住，下午進冷室花穹與雲霧林避暑最剛好。",
+        transport: "從富麗華城市中心退房，搭地鐵或計程車前往濱海灣金沙酒店寄放行李，隨後經由金沙酒店空橋步行即可直達濱海灣花園。",
+        alert: "花穹、雲霧林與奇幻花園全室內冷氣且有無障礙步道，對長輩與小孩非常友善，建議隨身帶薄外套防冷氣太涼。",
         events: [
-          { time: "上午", title: "Furama 退房轉住 MBS 金沙酒店", desc: "輕鬆換宿不趕時間，辦理入住手續或寄放行李，順逛金沙購物商城享用午餐。" },
-          { time: "下午", title: "濱海灣花園（花穹 & 雲霧林）", desc: "室內恆溫超涼爽、無障礙動線友善，欣賞室內瀑布與奇花異草，三代拍照超好看。" },
-          { time: "19:45", title: "超級樹燈光秀（Garden Rhapsody）", desc: "在擎天樹叢下仰望音樂燈光秀，感受新加坡最經典的魔幻夜景後步行回 MBS。" }
+          {
+            time: "上午",
+            title: "Furama 退房 → 金沙寄放行李 → 空橋往濱海灣花園",
+            desc: "先至濱海灣金沙酒店辦理寄放行李（通常下午可辦入住拿房卡），接著走金沙空橋散步進入濱海灣花園（Gardens by the Bay）。"
+          },
+          {
+            time: "13:30–16:30",
+            title: "花穹・雲霧林・奇幻花園（迪士尼奇妙花園）",
+            tag: "室內無障礙",
+            desc: "參觀室內恆溫冷氣的花穹（Flower Dome）、雲霧林（Cloud Forest）與奇幻花園（迪士尼奇妙花園），規劃完善無障礙步道，三代輕鬆逛不怕戶外悶熱。"
+          },
+          {
+            time: "17:00–19:00",
+            title: "回金沙酒店辦理入住・開箱房間休息",
+            desc: "領取房卡進房開箱拍照、梳洗小憩，儲備晚上看秀體力。"
+          },
+          {
+            time: "19:45 / 20:45",
+            title: "超級樹燈光秀（Garden Rhapsody）＆ 水舞秀",
+            tag: "必看夜景",
+            desc: "前往超級樹廣場（Supertree Grove）躺在草地或長椅仰望免費的燈光音樂秀，並順賞金沙水舞秀。"
+          }
         ]
       },
       {
         day: "D5",
         date: "2027-02-01",
         dateLabel: "2/1（一）",
-        title: "無邊際泳池・魚尾獅公園與烏節路",
+        title: "金沙無邊際泳池・魚尾獅公園・烏節路採買",
         stay: "住宿：濱海灣金沙酒店（Marina Bay Sands）",
-        alert: "建議早上就上 57 樓無邊際泳池，人潮較少、氣溫宜人，拍照採光最美。",
+        transport: "上午在金沙園區活動；下午前往魚尾獅公園與浮爾頓一號，體力許可再搭地鐵前往烏節路。",
+        alert: "57 樓無邊際泳池僅限金沙住客憑房卡入場，建議上午就上去，人潮較少、氣溫舒適且拍照光線最佳。",
         events: [
-          { time: "上午", title: "MBS 57 樓無邊際泳池", desc: "獨享高空天際線泳池與兒童池戲水，慢步調享受金沙最核心的度假體驗。" },
-          { time: "中午", title: "魚尾獅公園（Merlion Park）", desc: "前往濱海灣地標拍攝三代同堂經典合照，周邊享用午餐歇腳。" },
-          { time: "下午", title: "烏節路逛街與伴手禮採買", desc: "走訪烏節路各大商場吹冷氣逛街、補齊斑蘭蛋糕、肉乾、TWG 茶葉等伴手禮。" }
+          {
+            time: "上午",
+            title: "MBS 頂樓無邊際泳池（Infinity Pool）＆ 空中花園",
+            tag: "住客限定",
+            desc: "入住金沙的重頭戲！獨享高空天際線無邊際泳池與空中花園美景，全家悠閒戲水拍照。"
+          },
+          {
+            time: "中午",
+            title: "金沙購物商城（The Shoppes at MBS）午餐",
+            desc: "在金沙購物商城吹冷氣享用午餐與休憩。"
+          },
+          {
+            time: "14:30–17:00",
+            title: "魚尾獅公園 ＆ 浮爾頓一號 → 烏節路逛街",
+            desc: "前往新加坡經典地標魚尾獅公園（Merlion Park）拍全家福合照、散步經過浮爾頓一號；若長輩體力許可，搭地鐵至烏節路（Orchard Road）逛街採買伴手禮。"
+          },
+          {
+            time: "晚上",
+            title: "最後一晚豐盛晚餐（推薦辣椒螃蟹）",
+            tag: "招牌美食",
+            desc: "在市區享用新加坡招牌辣椒螃蟹大餐，慶祝三代同堂精彩旅程！"
+          }
         ]
       },
       {
         day: "D6",
         date: "2027-02-02",
         dateLabel: "2/2（二）",
-        title: "星耀樟宜雨漩渦・18:35 平安返高雄",
-        stay: "班機：18:35 新加坡飛往高雄（KHH）",
-        alert: "預留充裕時間逛星耀樟宜並於起飛前 2.5 小時完成托運與退稅，18:35 準時登機返高雄。",
+        title: "悠閒早晨・星耀樟宜（Jewel）雨漩渦・返高雄",
+        stay: "航班：18:35 SIN 樟宜 T3 → 22:55 KHH 小港國際機場",
+        transport: "中午前後辦理退房，搭乘地鐵或 Grab 前往樟宜機場（建議起飛前 3 小時抵達機場區域）。",
+        alert: "回程班機 18:35 自樟宜 T3 起飛、22:55 抵達高雄小港機場，建議 15:30 前完成退稅與託運準備，預留充足時間逛星耀樟宜！",
         events: [
-          { time: "上午", title: "金沙退房前往樟宜機場", desc: "悠閒享用早餐並打包行李，退房後搭車前往機場預辦登機或寄放行李。" },
-          { time: "午間", title: "星耀樟宜（Jewel）雨漩渦", desc: "打卡世界最高室內瀑布雨漩渦與森林谷，在商場內舒適享用最後一頓新加坡午餐與採購。" },
-          { time: "18:35", title: "搭機返回高雄", desc: "辦理退稅與出境手續，搭乘 18:35 班機平安返抵高雄，結束精彩六天五夜旅程。" }
+          {
+            time: "上午",
+            title: "睡到自然醒・金沙早餐與周邊散步拍照",
+            desc: "不趕行程，悠閒享用早餐、整理打包行李，在金沙周邊拍下最後留念。"
+          },
+          {
+            time: "中午前後",
+            title: "退房前往樟宜機場 → 星耀樟宜（Jewel）",
+            tag: "雨漩渦必拍",
+            desc: "提早抵達機場探索星耀樟宜（Jewel Changi Airport），打卡世界最高室內大瀑布「雨漩渦（Rain Vortex）」，並在館內享用午餐及最後補齊伴手禮。"
+          },
+          {
+            time: "18:35–22:55",
+            title: "搭機返台：SIN 樟宜 T3 → KHH 小港機場",
+            tag: "18:35 起飛",
+            tagType: "warn",
+            desc: "完成退稅與出境登機，18:35 起飛、22:55 平安降落高雄小港國際機場，滿載回憶結束六天五夜旅程！"
+          }
         ]
       }
     ];
@@ -1624,17 +1877,31 @@
               ＋ 記這天帳
             </button>
           </div>
+          ${d.transport ? `<div class="day-transport"><strong>交通方式：</strong>${escapeHtml(d.transport)}</div>` : ""}
           <ul class="timeline">
             ${d.events.map((ev) => `
               <li class="timeline-item">
                 <div class="timeline-time num">${escapeHtml(ev.time)}</div>
                 <div class="timeline-body">
-                  <h4>${escapeHtml(ev.title)}</h4>
+                  <h4>
+                    <span>${escapeHtml(ev.title)}</span>
+                    ${ev.tag ? `<span class="event-tag ${ev.tagType === "warn" ? "warn" : ""}">${escapeHtml(ev.tag)}</span>` : ""}
+                  </h4>
                   <p>${escapeHtml(ev.desc)}</p>
                 </div>
               </li>
             `).join("")}
           </ul>
+          ${Array.isArray(d.guides) && d.guides.length ? `
+            <details class="guide-details" ${d.guideOpen ? "open" : ""}>
+              <summary>${escapeHtml(d.guideTitle || "重點攻略與提醒")}</summary>
+              <ul class="guide-list">
+                ${d.guides.map((g) => `
+                  <li><strong>${escapeHtml(g.label)}：</strong>${escapeHtml(g.text)}</li>
+                `).join("")}
+              </ul>
+            </details>
+          ` : ""}
           ${d.alert ? `<div class="alert-box"><strong>貼心提醒：</strong>${escapeHtml(d.alert)}</div>` : ""}
         </article>
       `).join("");
