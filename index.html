@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>新加坡六天五夜旅遊帳本｜SG 2027</title>
+  <meta name="description" content="2027/1/28–2/2 新加坡六天五夜三代同堂完整行程、隨手記帳與分類花費總計 PWA。">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SG 2027">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --primary: #0f766e;
+      --primary-hover: #0d5f59;
+      --primary-soft: #e6f4f1;
+      --primary-ink: #115e59;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #92400e;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 540px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 20px);
+      position: relative;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 247, 249, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sync-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sync-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-btn[data-state="synced"] .sync-dot { background: var(--success); }
+    .sync-btn[data-state="syncing"] .sync-dot { background: #d97706; }
+    .sync-btn[data-state="offline"] .sync-dot { background: var(--danger); }
+
+    /* Main Content */
+    .main-content {
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Itinerary Tab */
+    .trip-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      border: none;
+      padding: 18px 16px;
+    }
+
+    .trip-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .trip-banner h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .trip-banner p {
+      margin: 6px 0 0;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .trip-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .trip-meta-chip {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .day-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .day-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-pill {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .day-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .day-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .day-stay {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .quick-log-btn {
+      flex-shrink: 0;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .quick-log-btn:hover {
+      background: #d2ede8;
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .timeline-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-top: 2px;
+    }
+
+    .timeline-body h4 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .timeline-body p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .alert-box strong {
+      font-weight: 700;
+    }
+
+    /* Ledger Form */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .date-shortcuts {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .date-shortcuts::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-chip {
+      flex: 0 0 auto;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mini-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+      font-weight: 600;
+    }
+
+    .choice-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .choice-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .choice-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: 42px;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .choice-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+    }
+
+    .twd-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 0.86rem;
+    }
+
+    .twd-preview strong {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .feedback-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.success {
+      background: var(--success-bg);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .feedback-banner.error {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    /* Filter Bar & Expense List */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-select {
+      flex: 1;
+      min-height: 38px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+    }
+
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .expense-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .expense-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+    }
+
+    .payer-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .date-tag {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    .expense-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .expense-note {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      word-break: break-word;
+    }
+
+    .expense-amounts {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .expense-twd {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .expense-raw {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fafbfc;
+    }
+
+    /* Summary Tab */
+    .total-hero {
+      background: linear-gradient(135deg, #0f766e 0%, #0d5f59 100%);
+      color: #ffffff;
+      border: none;
+      padding: 20px 18px;
+    }
+
+    .total-hero-label {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .total-hero-amount {
+      margin: 6px 0 0;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .total-hero-sub {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .cat-summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cat-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cat-row-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-row-count {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .cat-row-right {
+      text-align: right;
+    }
+
+    .cat-row-twd {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cat-row-pct {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-left: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .daily-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .daily-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-size: 0.86rem;
+    }
+
+    .daily-row-left {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .daily-row-right {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 40;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24%;
+      right: 24%;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--primary);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-row">
+        <div>
+          <h1 class="brand-title">新加坡六天五夜旅遊帳本</h1>
+          <p class="brand-sub num">2027/1/28 – 2/2 · 三代同堂自由行</p>
+        </div>
+        <button type="button" id="btn-sync" class="sync-btn" data-state="idle" aria-label="同步雲端資料">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-label">同步雲端</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: 行程 ==================== -->
+      <section id="panel-itinerary" class="tab-panel active" aria-label="六天五夜行程">
+        <div class="card trip-banner">
+          <div class="trip-banner-top">
+            <div>
+              <h2>SG 2027 三代同堂行程總覽</h2>
+              <p>兼顧阿公阿嬤舒適步調與親子放電，重點搶票與身高限制已標註。</p>
+            </div>
+          </div>
+          <div class="trip-meta-strip">
+            <span class="trip-meta-chip">D1–D3 Furama City Centre</span>
+            <span class="trip-meta-chip">D4–D5 金沙酒店 MBS</span>
+            <span class="trip-meta-chip">D6 18:35 返高雄</span>
+          </div>
+        </div>
+
+        <div id="day-pills" class="day-pills" role="tablist" aria-label="選擇行程天數"></div>
+        <div id="itinerary-container"></div>
+      </section>
+
+      <!-- ==================== TAB 2: 記帳 ==================== -->
+      <section id="panel-ledger" class="tab-panel" aria-label="旅遊記帳">
+        <div class="card">
+          <div class="section-heading">
+            <h2>新增一筆花費</h2>
+            <span class="section-meta">自動計算台幣快照</span>
+          </div>
+
+          <form id="expense-form" class="form-grid" novalidate>
+            <!-- 日期 -->
+            <div class="field-group">
+              <label class="field-label" for="input-date">
+                <span>日期</span>
+                <span class="field-hint">可點下方快速選旅遊日</span>
+              </label>
+              <input type="date" id="input-date" class="input-control num" required>
+              <div id="date-shortcuts" class="date-shortcuts" aria-label="快速選擇旅遊日期"></div>
+            </div>
+
+            <!-- 購買品項分類 -->
+            <div class="field-group">
+              <span class="field-label">購買品項分類</span>
+              <div id="category-choices" class="choice-grid-3" role="radiogroup" aria-label="購買品項分類"></div>
+            </div>
+
+            <!-- 品項名稱 -->
+            <div class="field-group">
+              <label class="field-label" for="input-item">
+                <span>品項名稱</span>
+                <span class="field-hint">必填</span>
+              </label>
+              <input type="text" id="input-item" class="input-control" placeholder="例如：松發肉骨茶、Skyline Luge 門票" maxlength="80" required>
+            </div>
+
+            <!-- 付款人 -->
+            <div class="field-group">
+              <span class="field-label">
+                <span>付款人</span>
+                <span class="field-hint">僅作紀錄，不拆帳分攤</span>
+              </span>
+              <div id="payer-choices" class="choice-grid-4" role="radiogroup" aria-label="付款人"></div>
+            </div>
+
+            <!-- 幣別 -->
+            <div class="field-group">
+              <span class="field-label">幣別</span>
+              <div id="currency-choices" class="choice-grid-2" role="radiogroup" aria-label="幣別"></div>
+            </div>
+
+            <!-- 原幣金額 & 匯率快照 -->
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="input-amount-raw">原幣金額</label>
+                <input type="number" id="input-amount-raw" class="input-control num" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="input-fx-rate">匯率快照</label>
+                <input type="number" id="input-fx-rate" class="input-control num" inputmode="decimal" step="0.01" min="0.01" value="24.5" required>
+              </div>
+            </div>
+
+            <!-- 台幣快照即時預覽 -->
+            <div class="twd-preview">
+              <span>台幣金額快照（四捨五入）</span>
+              <strong id="twd-preview-value" class="num">NT$ 0</strong>
+            </div>
+
+            <!-- 備註 -->
+            <div class="field-group">
+              <label class="field-label" for="input-note">
+                <span>備註</span>
+                <span class="field-hint">選填（店家、信用卡等）</span>
+              </label>
+              <input type="text" id="input-note" class="input-control" placeholder="例如：刷卡、牛車水分店、6 人份" maxlength="160">
+            </div>
+
+            <div id="form-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
+
+            <button type="submit" id="btn-submit" class="submit-btn">
+              <span id="submit-label">儲存並寫入雲端帳本</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 最新花費清單 -->
+        <div class="card">
+          <div class="section-heading">
+            <h2>最新花費紀錄</h2>
+            <span id="list-count" class="section-meta num">共 0 筆</span>
+          </div>
+
+          <div class="filter-bar">
+            <select id="filter-date" class="filter-select" aria-label="依日期篩選">
+              <option value="all">全部日期</option>
+            </select>
+            <select id="filter-category" class="filter-select" aria-label="依分類篩選">
+              <option value="all">全部分類</option>
+            </select>
+          </div>
+
+          <div id="expense-list" class="expense-list"></div>
+          <p id="cache-status-note" class="footer-note"></p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 分類總計 ==================== -->
+      <section id="panel-summary" class="tab-panel" aria-label="分類總計">
+        <div class="card total-hero">
+          <div class="total-hero-label">整趟總花費（台幣快照）</div>
+          <div id="summary-total-twd" class="total-hero-amount num">NT$ 0</div>
+          <div class="total-hero-sub num">
+            <span id="summary-total-count">共 0 筆紀錄</span>
+            <span id="summary-raw-breakdown">SGD 0 · TWD 0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>各購買品項分類小計</h2>
+            <span class="section-meta">依台幣快照加總</span>
+          </div>
+          <div id="category-summary-list" class="cat-summary-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>每日花費小計</h2>
+            <span class="section-meta">僅供行程預算參考</span>
+          </div>
+          <div id="daily-summary-list" class="daily-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="主要分頁導覽">
+      <button type="button" id="nav-itinerary" class="nav-item active" data-tab="itinerary" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>行程</span>
+      </button>
+      <button type="button" id="nav-ledger" class="nav-item" data-tab="ledger" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+        </svg>
+        <span>記帳</span>
+      </button>
+      <button type="button" id="nav-summary" class="nav-item" data-tab="summary" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+        </svg>
+        <span>分類總計</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    "use strict";
+
+    // ==================== 設定常數 ====================
+    const API_URL = "https://script.google.com/macros/s/AKfycbyFmoWp-2CVLJ0SE-rehVpxVsaBoHUJIkmuFCfyJG0MkKUFLso-MgyryoxYeq0E8K1plg/exec";
+    const CACHE_KEY = "sg_trip_2027_expenses_v1";
+    const CACHE_META_KEY = "sg_trip_2027_cache_meta_v1";
+
+    const CATEGORIES = ["餐飲", "交通", "門票", "住宿", "購物", "其他"];
+    const PAYERS = ["璟煜", "瑋雯", "阿公", "阿嬤"];
+    const CURRENCIES = [
+      { code: "SGD", label: "SGD 新幣 (24.5)", defaultFx: 24.5 },
+      { code: "TWD", label: "TWD 台幣 (1)", defaultFx: 1 }
+    ];
+
+    const ITINERARY_DAYS = [
+      {
+        day: "D1",
+        date: "2027-01-28",
+        dateLabel: "1/28（四）",
+        title: "抵達新加坡・牛車水輕鬆適應",
+        stay: "住宿：Furama City Centre（富麗華城市中心）",
+        alert: "預約機場包車於樟宜機場 T3 接機，直接送達 Furama City Centre，長輩與小孩免拖行李轉乘地鐵。",
+        events: [
+          { time: "午後", title: "抵達樟宜機場 T3", desc: "通關領行李、開啟網路卡／eSIM，前往接機點會合包車司機。" },
+          { time: "下午", title: "包車前往 Furama City Centre", desc: "辦理 Check-in 放行李、稍作梳洗休息，讓阿公阿嬤與小朋友恢復體力。" },
+          { time: "傍晚", title: "牛車水／克拉碼頭散步與晚餐", desc: "步行即可抵達牛車水周邊，品嚐肉骨茶、海南雞飯或熟食中心美食，輕鬆迎接旅程第一晚。" }
+        ]
+      },
+      {
+        day: "D2",
+        date: "2027-01-29",
+        dateLabel: "1/29（五）",
+        title: "聖淘沙海島日・滑車、海洋館與時光之翼",
+        stay: "住宿：Furama City Centre",
+        alert: "中午最熱時段安排在室內冷氣的海洋生態館，三代同堂不曬太陽；時光之翼建議提前 20 分鐘入座。",
+        events: [
+          { time: "上午", title: "前進聖淘沙・Skyline Luge 斜坡滑車", desc: "體驗天際線斜坡滑車與空中吊椅，親子超放電；長輩可視體力選擇輕鬆遊覽或同樂。" },
+          { time: "下午", title: "新加坡海洋生態館", desc: "走進世界級巨型海底觀景窗，室內冷氣舒適平坦，適合推車與長輩慢慢欣賞海洋生物。" },
+          { time: "19:40", title: "Wings of Time 時光之翼", desc: "海濱戶外水舞、雷射與煙火燈光秀，震撼收尾聖淘沙一日行程後返回飯店。" }
+        ]
+      },
+      {
+        day: "D3",
+        date: "2027-01-30",
+        dateLabel: "1/30（六）",
+        title: "萬態雙園日・動物園與河川生態園",
+        stay: "住宿：Furama City Centre",
+        alert: "【重要提醒】12:30 準時線上搶 14:30《Once Upon A River》座位！另外河川生態園亞馬遜探索遊船有 106 cm 身高限制，需留意小朋友身高。",
+        events: [
+          { time: "上午", title: "新加坡動物園・Splash Safari", desc: "善用園區導覽車減少步行距離，欣賞精彩海獅 Splash Safari 演出與熱帶雨林動物。" },
+          { time: "12:30", title: "準時搶 14:30 Once Upon A River 座位", desc: "設好手機鬧鐘！於開演前 2 小時線上預訂河川生態園人氣表演座位。" },
+          { time: "下午", title: "河川生態園（River Wonders）", desc: "探訪大熊貓竹林與巨型水族箱；留意亞馬遜探索遊船 106 cm 身高限制，安排合適人選搭乘，14:30 觀賞 Once Upon A River。" }
+        ]
+      },
+      {
+        day: "D4",
+        date: "2027-01-31",
+        dateLabel: "1/31（日）",
+        title: "轉住金沙 MBS・濱海灣花園與超級樹",
+        stay: "住宿：濱海灣金沙酒店（Marina Bay Sands）",
+        alert: "上午退房後搭計程車／包車直達 MBS 寄放行李並辦理入住，下午進冷室花穹與雲霧林避暑最剛好。",
+        events: [
+          { time: "上午", title: "Furama 退房轉住 MBS 金沙酒店", desc: "輕鬆換宿不趕時間，辦理入住手續或寄放行李，順逛金沙購物商城享用午餐。" },
+          { time: "下午", title: "濱海灣花園（花穹 & 雲霧林）", desc: "室內恆溫超涼爽、無障礙動線友善，欣賞室內瀑布與奇花異草，三代拍照超好看。" },
+          { time: "19:45", title: "超級樹燈光秀（Garden Rhapsody）", desc: "在擎天樹叢下仰望音樂燈光秀，感受新加坡最經典的魔幻夜景後步行回 MBS。" }
+        ]
+      },
+      {
+        day: "D5",
+        date: "2027-02-01",
+        dateLabel: "2/1（一）",
+        title: "無邊際泳池・魚尾獅公園與烏節路",
+        stay: "住宿：濱海灣金沙酒店（Marina Bay Sands）",
+        alert: "建議早上就上 57 樓無邊際泳池，人潮較少、氣溫宜人，拍照採光最美。",
+        events: [
+          { time: "上午", title: "MBS 57 樓無邊際泳池", desc: "獨享高空天際線泳池與兒童池戲水，慢步調享受金沙最核心的度假體驗。" },
+          { time: "中午", title: "魚尾獅公園（Merlion Park）", desc: "前往濱海灣地標拍攝三代同堂經典合照，周邊享用午餐歇腳。" },
+          { time: "下午", title: "烏節路逛街與伴手禮採買", desc: "走訪烏節路各大商場吹冷氣逛街、補齊斑蘭蛋糕、肉乾、TWG 茶葉等伴手禮。" }
+        ]
+      },
+      {
+        day: "D6",
+        date: "2027-02-02",
+        dateLabel: "2/2（二）",
+        title: "星耀樟宜雨漩渦・18:35 平安返高雄",
+        stay: "班機：18:35 新加坡飛往高雄（KHH）",
+        alert: "預留充裕時間逛星耀樟宜並於起飛前 2.5 小時完成托運與退稅，18:35 準時登機返高雄。",
+        events: [
+          { time: "上午", title: "金沙退房前往樟宜機場", desc: "悠閒享用早餐並打包行李，退房後搭車前往機場預辦登機或寄放行李。" },
+          { time: "午間", title: "星耀樟宜（Jewel）雨漩渦", desc: "打卡世界最高室內瀑布雨漩渦與森林谷，在商場內舒適享用最後一頓新加坡午餐與採購。" },
+          { time: "18:35", title: "搭機返回高雄", desc: "辦理退稅與出境手續，搭乘 18:35 班機平安返抵高雄，結束精彩六天五夜旅程。" }
+        ]
+      }
+    ];
+
+    // ==================== 狀態管理 ====================
+    const state = {
+      activeTab: "itinerary",
+      selectedDayFilter: "ALL",
+      expenses: [],
+      lastSyncedAt: null,
+      syncState: "idle", // idle | syncing | synced | offline
+      isSubmitting: false,
+      pendingClientTxId: null,
+      form: {
+        category: "餐飲",
+        payer: "璟煜",
+        currency: "SGD"
+      }
+    };
+
+    // ==================== DOM 參照 ====================
+    const el = {
+      syncBtn: document.getElementById("btn-sync"),
+      syncLabel: document.getElementById("sync-label"),
+      dayPills: document.getElementById("day-pills"),
+      itineraryContainer: document.getElementById("itinerary-container"),
+      expenseForm: document.getElementById("expense-form"),
+      inputDate: document.getElementById("input-date"),
+      dateShortcuts: document.getElementById("date-shortcuts"),
+      categoryChoices: document.getElementById("category-choices"),
+      inputItem: document.getElementById("input-item"),
+      payerChoices: document.getElementById("payer-choices"),
+      currencyChoices: document.getElementById("currency-choices"),
+      inputAmountRaw: document.getElementById("input-amount-raw"),
+      inputFxRate: document.getElementById("input-fx-rate"),
+      twdPreviewValue: document.getElementById("twd-preview-value"),
+      inputNote: document.getElementById("input-note"),
+      formFeedback: document.getElementById("form-feedback"),
+      btnSubmit: document.getElementById("btn-submit"),
+      submitLabel: document.getElementById("submit-label"),
+      filterDate: document.getElementById("filter-date"),
+      filterCategory: document.getElementById("filter-category"),
+      listCount: document.getElementById("list-count"),
+      expenseList: document.getElementById("expense-list"),
+      cacheStatusNote: document.getElementById("cache-status-note"),
+      summaryTotalTwd: document.getElementById("summary-total-twd"),
+      summaryTotalCount: document.getElementById("summary-total-count"),
+      summaryRawBreakdown: document.getElementById("summary-raw-breakdown"),
+      categorySummaryList: document.getElementById("category-summary-list"),
+      dailySummaryList: document.getElementById("daily-summary-list"),
+      navButtons: Array.from(document.querySelectorAll(".nav-item")),
+      tabPanels: {
+        itinerary: document.getElementById("panel-itinerary"),
+        ledger: document.getElementById("panel-ledger"),
+        summary: document.getElementById("panel-summary")
+      }
+    };
+
+    // ==================== 工具函式 ====================
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function generateClientTxId() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return "tx_" + crypto.randomUUID();
+      }
+      return "tx_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function getLocalTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getDefaultTripDate() {
+      const today = getLocalTodayISO();
+      const tripDates = ITINERARY_DAYS.map((d) => d.date);
+      return tripDates.includes(today) ? today : ITINERARY_DAYS[0].date;
+    }
+
+    function formatTwd(num) {
+      const n = Number(num) || 0;
+      return "NT$ " + Math.round(n).toLocaleString("zh-TW");
+    }
+
+    function formatRawAmount(num, currency) {
+      const n = Number(num) || 0;
+      const formatted = Number.isInteger(n)
+        ? n.toLocaleString("zh-TW")
+        : n.toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${currency} ${formatted}`;
+    }
+
+    function normalizeDateString(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      // 處理 Google Sheets 回傳 ISO 日期或斜線日期
+      const slashMatch = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+      if (slashMatch) {
+        return `${slashMatch[1]}-${slashMatch[2].padStart(2, "0")}-${slashMatch[3].padStart(2, "0")}`;
+      }
+      const parsed = new Date(s);
+      if (!Number.isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, "0");
+        const d = String(parsed.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      return s;
+    }
+
+    function normalizeExpense(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const currency = String(raw.currency || "SGD").toUpperCase() === "TWD" ? "TWD" : "SGD";
+      const amountRaw = Number(raw.amount_raw);
+      const fxRate = Number(raw.fx_rate) || (currency === "TWD" ? 1 : 24.5);
+      const amountTwd = raw.amount_twd !== undefined && raw.amount_twd !== "" && !Number.isNaN(Number(raw.amount_twd))
+        ? Math.round(Number(raw.amount_twd))
+        : Math.round((Number.isFinite(amountRaw) ? amountRaw : 0) * fxRate);
+
+      const item = String(raw.item || "").trim();
+      const date = normalizeDateString(raw.date);
+      if (!item && !Number.isFinite(amountRaw)) return null;
+
+      const category = CATEGORIES.includes(raw.category) ? raw.category : "其他";
+      const payer = PAYERS.includes(raw.payer) ? raw.payer : String(raw.payer || "璟煜");
+
+      return {
+        client_tx_id: String(raw.client_tx_id || ""),
+        date: date || getDefaultTripDate(),
+        item: item || "未命名項目",
+        category,
+        payer,
+        amount_raw: Number.isFinite(amountRaw) ? amountRaw : 0,
+        currency,
+        fx_rate: fxRate,
+        amount_twd: amountTwd,
+        note: String(raw.note || "").trim(),
+        updated_at: String(raw.updated_at || "")
+      };
+    }
+
+    function extractRowsFromResponse(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && typeof payload === "object") {
+        const candidates = [payload.data, payload.rows, payload.items, payload.records, payload.expenses];
+        for (const list of candidates) {
+          if (Array.isArray(list)) return list;
+        }
+      }
+      return [];
+    }
+
+    function sortExpensesNewestFirst(list) {
+      return [...list].sort((a, b) => {
+        const dateCmp = String(b.date).localeCompare(String(a.date));
+        if (dateCmp !== 0) return dateCmp;
+        return String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
+      });
+    }
+
+    function dedupeExpenses(list) {
+      const seen = new Map();
+      const withoutId = [];
+      for (const row of list) {
+        if (row.client_tx_id) {
+          seen.set(row.client_tx_id, row);
+        } else {
+          withoutId.push(row);
+        }
+      }
+      return sortExpensesNewestFirst([...seen.values(), ...withoutId]);
+    }
+
+    // ==================== 本機快取 (localStorage) ====================
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.expenses = dedupeExpenses(parsed.map(normalizeExpense).filter(Boolean));
+          }
+        }
+        const metaRaw = localStorage.getItem(CACHE_META_KEY);
+        if (metaRaw) {
+          const meta = JSON.parse(metaRaw);
+          if (meta && meta.lastSyncedAt) {
+            state.lastSyncedAt = meta.lastSyncedAt;
+          }
+        }
+      } catch (err) {
+        console.warn("讀取 localStorage 快取失敗：", err);
+      }
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(state.expenses));
+        localStorage.setItem(CACHE_META_KEY, JSON.stringify({
+          lastSyncedAt: state.lastSyncedAt
+        }));
+      } catch (err) {
+        console.warn("寫入 localStorage 快取失敗：", err);
+      }
+    }
+
+    // ==================== 同步狀態顯示 ====================
+    function setSyncState(mode, customText) {
+      state.syncState = mode;
+      el.syncBtn.dataset.state = mode;
+      el.syncBtn.disabled = mode === "syncing";
+
+      if (customText) {
+        el.syncLabel.textContent = customText;
+      } else if (mode === "syncing") {
+        el.syncLabel.textContent = "同步中…";
+      } else if (mode === "synced") {
+        el.syncLabel.textContent = "已同步";
+      } else if (mode === "offline") {
+        el.syncLabel.textContent = "本機快取";
+      } else {
+        el.syncLabel.textContent = "同步雲端";
+      }
+      renderCacheStatusNote();
+    }
+
+    function renderCacheStatusNote() {
+      if (state.lastSyncedAt) {
+        const dt = new Date(state.lastSyncedAt);
+        const timeText = Number.isNaN(dt.getTime())
+          ? state.lastSyncedAt
+          : dt.toLocaleString("zh-TW", { hour12: false, month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        const suffix = state.syncState === "offline" ? "（目前顯示本機快取）" : "（已同步本機快取）";
+        el.cacheStatusNote.textContent = `最後雲端同步：${timeText} ${suffix}`;
+      } else {
+        el.cacheStatusNote.textContent = "尚未完成雲端同步，可點擊右上角「同步雲端」讀取最新紀錄。";
+      }
+    }
+
+    // ==================== 雲端 API (GET / POST) ====================
+    async function fetchCloudExpenses({ silent = false } = {}) {
+      setSyncState("syncing");
+      try {
+        const url = `${API_URL}?t=${Date.now()}`;
+        const res = await fetch(url, {
+          method: "GET",
+          cache: "no-store"
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (_parseErr) {
+          throw new Error("雲端回傳非 JSON 格式，請確認 Apps Script 部署權限為「任何人」");
+        }
+        if (json && json.ok === false) {
+          throw new Error(json.error || json.message || "雲端讀取失敗");
+        }
+
+        const rows = extractRowsFromResponse(json)
+          .map(normalizeExpense)
+          .filter(Boolean);
+
+        state.expenses = dedupeExpenses(rows);
+        state.lastSyncedAt = new Date().toISOString();
+        saveCache();
+        setSyncState("synced");
+        renderExpenseViews();
+      } catch (err) {
+        console.error("雲端讀取失敗：", err);
+        setSyncState("offline");
+        if (!silent) {
+          showFeedback("error", `無法連線至雲端讀取最新資料（${err.message}），目前顯示本機快取。`);
+        }
+      }
+    }
+
+    async function postExpenseToCloud(record) {
+      // 使用 text/plain;charset=utf-8 避免 Google Apps Script 的 CORS OPTIONS 預檢阻擋
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(record)
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const text = await res.text();
+      if (!text) return { ok: true };
+
+      try {
+        const json = JSON.parse(text);
+        if (json && (json.ok === false || json.status === "error")) {
+          throw new Error(json.error || json.message || "雲端回傳寫入失敗");
+        }
+        return json;
+      } catch (err) {
+        if (err instanceof SyntaxError) {
+          // 若後端直接回傳純文字 OK
+          return { ok: true, raw: text };
+        }
+        throw err;
+      }
+    }
+
+    // ==================== 分頁切換 ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      for (const btn of el.navButtons) {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      }
+      Object.entries(el.tabPanels).forEach(([key, panel]) => {
+        panel.classList.toggle("active", key === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== 行程渲染 ====================
+    function renderItinerary() {
+      // Day pills
+      const pillItems = [
+        { key: "ALL", label: "全部 6 天" },
+        ...ITINERARY_DAYS.map((d) => ({ key: d.day, label: `${d.day} ${d.date.slice(5).replace("-", "/")}` }))
+      ];
+
+      el.dayPills.innerHTML = pillItems.map((p) => `
+        <button type="button"
+          class="day-pill ${state.selectedDayFilter === p.key ? "active" : ""}"
+          data-day="${escapeHtml(p.key)}"
+          role="tab"
+          aria-selected="${state.selectedDayFilter === p.key}">
+          ${escapeHtml(p.label)}
+        </button>
+      `).join("");
+
+      const daysToShow = state.selectedDayFilter === "ALL"
+        ? ITINERARY_DAYS
+        : ITINERARY_DAYS.filter((d) => d.day === state.selectedDayFilter);
+
+      el.itineraryContainer.innerHTML = daysToShow.map((d) => `
+        <article class="card">
+          <div class="day-card-header">
+            <div>
+              <span class="day-badge num">${escapeHtml(d.day)} · ${escapeHtml(d.dateLabel)}</span>
+              <h3 class="day-title">${escapeHtml(d.title)}</h3>
+              <p class="day-stay">${escapeHtml(d.stay)}</p>
+            </div>
+            <button type="button" class="quick-log-btn" data-log-date="${escapeHtml(d.date)}">
+              ＋ 記這天帳
+            </button>
+          </div>
+          <ul class="timeline">
+            ${d.events.map((ev) => `
+              <li class="timeline-item">
+                <div class="timeline-time num">${escapeHtml(ev.time)}</div>
+                <div class="timeline-body">
+                  <h4>${escapeHtml(ev.title)}</h4>
+                  <p>${escapeHtml(ev.desc)}</p>
+                </div>
+              </li>
+            `).join("")}
+          </ul>
+          ${d.alert ? `<div class="alert-box"><strong>貼心提醒：</strong>${escapeHtml(d.alert)}</div>` : ""}
+        </article>
+      `).join("");
+    }
+
+    // ==================== 記帳表單控制 ====================
+    function renderFormControls() {
+      // 日期快捷按鈕
+      const today = getLocalTodayISO();
+      const shortcutItems = [
+        ...ITINERARY_DAYS.map((d) => ({ date: d.date, label: `${d.day} ${d.date.slice(5).replace("-", "/")}` })),
+        { date: today, label: "今天" }
+      ];
+      el.dateShortcuts.innerHTML = shortcutItems.map((item) => `
+        <button type="button"
+          class="mini-chip num ${el.inputDate.value === item.date ? "active" : ""}"
+          data-shortcut-date="${escapeHtml(item.date)}">
+          ${escapeHtml(item.label)}
+        </button>
+      `).join("");
+
+      // 分類選擇
+      el.categoryChoices.innerHTML = CATEGORIES.map((cat) => `
+        <button type="button"
+          class="choice-btn ${state.form.category === cat ? "active" : ""}"
+          data-category="${escapeHtml(cat)}"
+          role="radio"
+          aria-checked="${state.form.category === cat}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      // 付款人選擇
+      el.payerChoices.innerHTML = PAYERS.map((payer) => `
+        <button type="button"
+          class="choice-btn ${state.form.payer === payer ? "active" : ""}"
+          data-payer="${escapeHtml(payer)}"
+          role="radio"
+          aria-checked="${state.form.payer === payer}">
+          ${escapeHtml(payer)}
+        </button>
+      `).join("");
+
+      // 幣別選擇
+      el.currencyChoices.innerHTML = CURRENCIES.map((c) => `
+        <button type="button"
+          class="choice-btn num ${state.form.currency === c.code ? "active" : ""}"
+          data-currency="${escapeHtml(c.code)}"
+          role="radio"
+          aria-checked="${state.form.currency === c.code}">
+          ${escapeHtml(c.label)}
+        </button>
+      `).join("");
+    }
+
+    function updateTwdPreview() {
+      const amountRaw = Number(el.inputAmountRaw.value);
+      const fxRate = Number(el.inputFxRate.value);
+      if (Number.isFinite(amountRaw) && amountRaw > 0 && Number.isFinite(fxRate) && fxRate > 0) {
+        const twd = Math.round(amountRaw * fxRate);
+        el.twdPreviewValue.textContent = formatTwd(twd);
+      } else {
+        el.twdPreviewValue.textContent = "NT$ 0";
+      }
+    }
+
+    function showFeedback(type, message) {
+      el.formFeedback.className = `feedback-banner show ${type}`;
+      el.formFeedback.textContent = message;
+    }
+
+    function clearFeedback() {
+      el.formFeedback.className = "feedback-banner";
+      el.formFeedback.textContent = "";
+    }
+
+    function setSubmittingUI(submitting) {
+      state.isSubmitting = submitting;
+      el.btnSubmit.disabled = submitting;
+      if (submitting) {
+        el.btnSubmit.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>同步寫入中，請勿重複點擊…</span>`;
+      } else {
+        el.btnSubmit.innerHTML = `<span id="submit-label">儲存並寫入雲端帳本</span>`;
+      }
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      if (state.isSubmitting) return;
+      clearFeedback();
+
+      const date = el.inputDate.value;
+      const item = el.inputItem.value.trim();
+      const amountRaw = Number(el.inputAmountRaw.value);
+      const fxRate = Number(el.inputFxRate.value);
+      const note = el.inputNote.value.trim();
+
+      if (!date) {
+        showFeedback("error", "請選擇消費日期。");
+        el.inputDate.focus();
+        return;
+      }
+      if (!item) {
+        showFeedback("error", "請輸入購買品項名稱。");
+        el.inputItem.focus();
+        return;
+      }
+      if (!Number.isFinite(amountRaw) || amountRaw <= 0) {
+        showFeedback("error", "請輸入大於 0 的原幣金額。");
+        el.inputAmountRaw.focus();
+        return;
+      }
+      if (!Number.isFinite(fxRate) || fxRate <= 0) {
+        showFeedback("error", "匯率快照必須大於 0。");
+        el.inputFxRate.focus();
+        return;
+      }
+
+      // 若為前一次失敗重試，沿用同一個 client_tx_id；否則建立全新唯一 ID
+      if (!state.pendingClientTxId) {
+        state.pendingClientTxId = generateClientTxId();
+      }
+
+      const record = {
+        client_tx_id: state.pendingClientTxId,
+        date,
+        item,
+        category: state.form.category,
+        payer: state.form.payer,
+        amount_raw: Number(amountRaw.toFixed(2)),
+        currency: state.form.currency,
+        fx_rate: Number(fxRate.toFixed(4)),
+        amount_twd: Math.round(amountRaw * fxRate),
+        note,
+        updated_at: new Date().toISOString()
+      };
+
+      setSubmittingUI(true);
+
+      try {
+        await postExpenseToCloud(record);
+
+        // 寫入成功：釋放 pending ID、更新本機狀態與快取
+        state.pendingClientTxId = null;
+        state.expenses = dedupeExpenses([record, ...state.expenses]);
+        state.lastSyncedAt = new Date().toISOString();
+        saveCache();
+        setSyncState("synced");
+        renderExpenseViews();
+
+        // 清空品項、金額與備註，保留日期、付款人與幣別方便連續記帳
+        el.inputItem.value = "";
+        el.inputAmountRaw.value = "";
+        el.inputNote.value = "";
+        updateTwdPreview();
+
+        showFeedback("success", `已成功寫入雲端：${record.item}（${formatTwd(record.amount_twd)}）`);
+
+        // 背景拉取一次雲端最新資料，確保多人同時記帳時畫面保持一致
+        fetchCloudExpenses({ silent: true });
+      } catch (err) {
+        console.error("寫入雲端失敗：", err);
+        showFeedback(
+          "error",
+          `寫入失敗（${err.message}）。系統已保留同一筆交易編號避免重複入帳，請確認網路後再點一次送出。`
+        );
+      } finally {
+        setSubmittingUI(false);
+      }
+    }
+
+    // ==================== 列表與分類總計渲染 ====================
+    function populateFilterOptions() {
+      const currentDateVal = el.filterDate.value || "all";
+      const currentCatVal = el.filterCategory.value || "all";
+
+      const dateSet = new Set(ITINERARY_DAYS.map((d) => d.date));
+      state.expenses.forEach((row) => {
+        if (row.date) dateSet.add(row.date);
+      });
+      const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+
+      el.filterDate.innerHTML = `<option value="all">全部日期</option>` + sortedDates.map((d) => {
+        const matchDay = ITINERARY_DAYS.find((it) => it.date === d);
+        const label = matchDay ? `${matchDay.day} ${d}` : d;
+        return `<option value="${escapeHtml(d)}">${escapeHtml(label)}</option>`;
+      }).join("");
+      el.filterDate.value = sortedDates.includes(currentDateVal) ? currentDateVal : "all";
+
+      el.filterCategory.innerHTML = `<option value="all">全部分類</option>` + CATEGORIES.map((c) => `
+        <option value="${escapeHtml(c)}">${escapeHtml(c)}</option>
+      `).join("");
+      el.filterCategory.value = CATEGORIES.includes(currentCatVal) ? currentCatVal : "all";
+    }
+
+    function renderExpenseList() {
+      const dateFilter = el.filterDate.value || "all";
+      const catFilter = el.filterCategory.value || "all";
+
+      const filtered = state.expenses.filter((row) => {
+        if (dateFilter !== "all" && row.date !== dateFilter) return false;
+        if (catFilter !== "all" && row.category !== catFilter) return false;
+        return true;
+      });
+
+      el.listCount.textContent = `顯示 ${filtered.length} / 共 ${state.expenses.length} 筆`;
+
+      if (filtered.length === 0) {
+        el.expenseList.innerHTML = `
+          <div class="empty-state">
+            目前沒有符合條件的花費紀錄。<br>
+            填寫上方表單即可同步寫入 Google Sheets！
+          </div>
+        `;
+        return;
+      }
+
+      el.expenseList.innerHTML = filtered.map((row) => `
+        <article class="expense-item">
+          <div class="expense-main">
+            <div class="expense-tags">
+              <span class="cat-tag">${escapeHtml(row.category)}</span>
+              <span class="payer-tag">${escapeHtml(row.payer)} 付款</span>
+              <span class="date-tag num">${escapeHtml(row.date)}</span>
+            </div>
+            <h3 class="expense-title">${escapeHtml(row.item)}</h3>
+            ${row.note ? `<p class="expense-note">${escapeHtml(row.note)}</p>` : ""}
+          </div>
+          <div class="expense-amounts num">
+            <div class="expense-twd">${escapeHtml(formatTwd(row.amount_twd))}</div>
+            <div class="expense-raw">
+              ${escapeHtml(formatRawAmount(row.amount_raw, row.currency))}${row.currency === "SGD" ? ` × ${row.fx_rate}` : ""}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderSummary() {
+      let totalTwd = 0;
+      let totalSgdRaw = 0;
+      let totalTwdRaw = 0;
+
+      const byCategory = Object.fromEntries(
+        CATEGORIES.map((cat) => [cat, { twd: 0, count: 0 }])
+      );
+      const byDate = new Map();
+
+      for (const row of state.expenses) {
+        const twd = Number(row.amount_twd) || 0;
+        totalTwd += twd;
+
+        if (row.currency === "SGD") {
+          totalSgdRaw += Number(row.amount_raw) || 0;
+        } else {
+          totalTwdRaw += Number(row.amount_raw) || 0;
+        }
+
+        const catKey = byCategory[row.category] ? row.category : "其他";
+        byCategory[catKey].twd += twd;
+        byCategory[catKey].count += 1;
+
+        const dateKey = row.date || "未指定日期";
+        const curDate = byDate.get(dateKey) || { twd: 0, count: 0 };
+        curDate.twd += twd;
+        curDate.count += 1;
+        byDate.set(dateKey, curDate);
+      }
+
+      el.summaryTotalTwd.textContent = formatTwd(totalTwd);
+      el.summaryTotalCount.textContent = `共 ${state.expenses.length} 筆紀錄`;
+      el.summaryRawBreakdown.textContent = `${formatRawAmount(totalSgdRaw, "SGD")} · ${formatRawAmount(totalTwdRaw, "TWD")}`;
+
+      // 依小計由高到低排序，讓主要支出項目一目了然
+      const sortedCats = CATEGORIES.map((cat) => ({
+        category: cat,
+        ...byCategory[cat]
+      })).sort((a, b) => b.twd - a.twd);
+
+      el.categorySummaryList.innerHTML = sortedCats.map((entry) => {
+        const pct = totalTwd > 0 ? Math.round((entry.twd / totalTwd) * 100) : 0;
+        return `
+          <div>
+            <div class="cat-row-top">
+              <div class="cat-row-name">
+                <span>${escapeHtml(entry.category)}</span>
+                <span class="cat-row-count num">${entry.count} 筆</span>
+              </div>
+              <div class="cat-row-right num">
+                <span class="cat-row-twd">${escapeHtml(formatTwd(entry.twd))}</span>
+                <span class="cat-row-pct">${pct}%</span>
+              </div>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 每日小計
+      const sortedDates = Array.from(byDate.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      if (sortedDates.length === 0) {
+        el.dailySummaryList.innerHTML = `<div class="empty-state">尚無花費紀錄，新增記帳後將自動統計每日支出。</div>`;
+      } else {
+        el.dailySummaryList.innerHTML = sortedDates.map(([dateStr, info]) => {
+          const matchDay = ITINERARY_DAYS.find((d) => d.date === dateStr);
+          const label = matchDay ? `${matchDay.day} · ${matchDay.dateLabel}` : dateStr;
+          return `
+            <div class="daily-row">
+              <span class="daily-row-left num">${escapeHtml(label)}（${info.count} 筆）</span>
+              <span class="daily-row-right num">${escapeHtml(formatTwd(info.twd))}</span>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderExpenseViews() {
+      populateFilterOptions();
+      renderExpenseList();
+      renderSummary();
+      renderCacheStatusNote();
+    }
+
+    // ==================== 事件綁定 ====================
+    function bindEvents() {
+      // 底部導覽列切換
+      el.navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // 手動同步按鈕
+      el.syncBtn.addEventListener("click", () => {
+        clearFeedback();
+        fetchCloudExpenses({ silent: false });
+      });
+
+      // 行程天數篩選
+      el.dayPills.addEventListener("click", (e) => {
+        const pill = e.target.closest(".day-pill");
+        if (!pill) return;
+        state.selectedDayFilter = pill.dataset.day;
+        renderItinerary();
+      });
+
+      // 行程卡片「＋記這天帳」
+      el.itineraryContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest(".quick-log-btn");
+        if (!btn) return;
+        el.inputDate.value = btn.dataset.logDate;
+        state.pendingClientTxId = null;
+        renderFormControls();
+        switchTab("ledger");
+        el.inputItem.focus();
+      });
+
+      // 日期快捷按鈕
+      el.dateShortcuts.addEventListener("click", (e) => {
+        const chip = e.target.closest(".mini-chip");
+        if (!chip) return;
+        el.inputDate.value = chip.dataset.shortcutDate;
+        state.pendingClientTxId = null;
+        renderFormControls();
+      });
+
+      el.inputDate.addEventListener("change", () => {
+        state.pendingClientTxId = null;
+        renderFormControls();
+      });
+
+      // 分類按鈕
+      el.categoryChoices.addEventListener("click", (e) => {
+        const btn = e.target.closest(".choice-btn");
+        if (!btn) return;
+        state.form.category = btn.dataset.category;
+        state.pendingClientTxId = null;
+        renderFormControls();
+      });
+
+      // 付款人按鈕
+      el.payerChoices.addEventListener("click", (e) => {
+        const btn = e.target.closest(".choice-btn");
+        if (!btn) return;
+        state.form.payer = btn.dataset.payer;
+        state.pendingClientTxId = null;
+        renderFormControls();
+      });
+
+      // 幣別按鈕（切換時自動更新預設匯率）
+      el.currencyChoices.addEventListener("click", (e) => {
+        const btn = e.target.closest(".choice-btn");
+        if (!btn) return;
+        const code = btn.dataset.currency;
+        state.form.currency = code;
+        const found = CURRENCIES.find((c) => c.code === code);
+        if (found) {
+          el.inputFxRate.value = String(found.defaultFx);
+        }
+        state.pendingClientTxId = null;
+        renderFormControls();
+        updateTwdPreview();
+      });
+
+      // 金額與匯率輸入即時預覽
+      el.inputAmountRaw.addEventListener("input", () => {
+        state.pendingClientTxId = null;
+        updateTwdPreview();
+      });
+      el.inputFxRate.addEventListener("input", () => {
+        state.pendingClientTxId = null;
+        updateTwdPreview();
+      });
+      el.inputItem.addEventListener("input", () => {
+        state.pendingClientTxId = null;
+      });
+      el.inputNote.addEventListener("input", () => {
+        state.pendingClientTxId = null;
+      });
+
+      // 表單送出
+      el.expenseForm.addEventListener("submit", handleFormSubmit);
+
+      // 明細篩選
+      el.filterDate.addEventListener("change", renderExpenseList);
+      el.filterCategory.addEventListener("change", renderExpenseList);
+    }
+
+    // ==================== 初始化 ====================
+    function init() {
+      el.inputDate.value = getDefaultTripDate();
+      loadCache();
+      renderItinerary();
+      renderFormControls();
+      updateTwdPreview();
+      renderExpenseViews();
+      bindEvents();
+
+      // 啟動時自動從雲端拉取最新資料（同時畫面已先呈現本機快取）
+      fetchCloudExpenses({ silent: true });
+    }
+
+    init();
+  </script>
+</body>
+</html>
