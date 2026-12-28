@@ -1354,9 +1354,9 @@
             <div class="field-group">
               <label class="field-label" for="input-item">
                 <span>品項名稱</span>
-                <span class="field-hint">必填</span>
+                <span class="field-hint">選填</span>
               </label>
-              <input type="text" id="input-item" class="input-control" placeholder="例如：松發肉骨茶、Skyline Luge 門票" maxlength="80" required>
+              <input type="text" id="input-item" class="input-control" placeholder="例如：松發肉骨茶、Skyline Luge 門票（可留空）" maxlength="80">
             </div>
 
             <!-- 付款人 -->
@@ -1881,7 +1881,7 @@
       return {
         client_tx_id: String(raw.client_tx_id || ""),
         date: date || getDefaultTripDate(),
-        item: item || "未命名項目",
+        item,
         category,
         payer,
         amount_raw: Number.isFinite(amountRaw) ? amountRaw : 0,
@@ -2317,11 +2317,6 @@
         el.inputDate.focus();
         return;
       }
-      if (!item) {
-        showFeedback("error", "請輸入購買品項名稱。");
-        el.inputItem.focus();
-        return;
-      }
       if (!Number.isFinite(amountRaw) || amountRaw <= 0) {
         showFeedback("error", "請輸入大於 0 的原幣金額。");
         el.inputAmountRaw.focus();
@@ -2373,7 +2368,8 @@
         el.inputFxRate.value = String(getFxRateForCurrency(state.form.currency));
         updateTwdPreview();
 
-        showFeedback("success", `已成功寫入雲端：${record.item}（${formatTwd(record.amount_twd)}）`);
+        const displayTitle = record.item || record.category;
+        showFeedback("success", `已成功寫入雲端：${displayTitle}（${formatTwd(record.amount_twd)}）`);
 
         // 背景拉取一次雲端最新資料，確保多人同時記帳時畫面保持一致
         fetchCloudExpenses({ silent: true });
@@ -2432,8 +2428,9 @@
       const target = state.expenses.find((r) => r.client_tx_id === clientTxId);
       if (!target) return;
 
+      const displayName = target.item || target.category;
       const confirmed = window.confirm(
-        `確定要刪除這筆花費嗎？\n\n${target.date}｜${target.item}（${formatTwd(target.amount_twd)}）\n刪除後將同步從雲端試算表移除。`
+        `確定要刪除這筆花費嗎？\n\n${target.date}｜${displayName}（${formatTwd(target.amount_twd)}）\n刪除後將同步從雲端試算表移除。`
       );
       if (!confirmed) return;
 
@@ -2447,7 +2444,7 @@
 
         const stillExists = state.expenses.some((r) => r.client_tx_id === clientTxId);
         if (state.syncState === "synced" && !stillExists) {
-          showListFeedback("success", `已從雲端刪除：${target.item}（${formatTwd(target.amount_twd)}）`);
+          showListFeedback("success", `已從雲端刪除：${displayName}（${formatTwd(target.amount_twd)}）`);
         } else if (state.syncState === "synced" && stillExists) {
           showListFeedback(
             "warn",
@@ -2457,7 +2454,7 @@
           state.expenses = state.expenses.filter((r) => r.client_tx_id !== clientTxId);
           saveCache();
           renderExpenseViews();
-          showListFeedback("success", `已刪除：${target.item}（${formatTwd(target.amount_twd)}）`);
+          showListFeedback("success", `已刪除：${displayName}（${formatTwd(target.amount_twd)}）`);
         } else {
           showListFeedback("warn", "已送出刪除請求，但無法驗證雲端狀態，請點擊右上角「同步雲端」確認。");
         }
@@ -2494,6 +2491,7 @@
 
       el.expenseList.innerHTML = filtered.map((row) => {
         const isDeleting = Boolean(row.client_tx_id && state.deletingIds.has(row.client_tx_id));
+        const displayTitle = row.item || row.category;
         return `
         <article class="expense-item">
           <div class="expense-main">
@@ -2502,7 +2500,7 @@
               <span class="payer-tag">${escapeHtml(row.payer)} 付款</span>
               <span class="date-tag num">${escapeHtml(row.date)}</span>
             </div>
-            <h3 class="expense-title">${escapeHtml(row.item)}</h3>
+            <h3 class="expense-title">${escapeHtml(displayTitle)}</h3>
             ${row.note ? `<p class="expense-note">${escapeHtml(row.note)}</p>` : ""}
           </div>
           <div class="expense-amounts num">
@@ -2513,7 +2511,7 @@
             <button type="button"
               class="expense-delete-btn"
               data-delete-id="${escapeHtml(row.client_tx_id)}"
-              aria-label="刪除 ${escapeHtml(row.item)}"
+              aria-label="刪除 ${escapeHtml(displayTitle)}"
               ${isDeleting ? "disabled" : ""}>
               ${isDeleting ? "刪除中…" : "刪除"}
             </button>
