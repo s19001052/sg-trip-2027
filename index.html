@@ -1178,6 +1178,190 @@
       color: var(--ink);
     }
 
+    /* Maps Tab (手帳票卡清單式) */
+    .map-pills {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 2px 4px 12px 0;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .map-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .map-pill {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: var(--border-ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-hard);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .map-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-hard-press);
+    }
+
+    .map-pill.active {
+      background: var(--primary);
+      color: #fffdf8;
+    }
+
+    .map-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .map-card {
+      background: var(--surface);
+      border: var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-hard);
+    }
+
+    .map-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .map-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1.8px solid var(--ink);
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .map-cat-badge[data-cat="飯店"] {
+      background: var(--apricot-bg);
+      color: var(--apricot-ink);
+    }
+
+    .map-cat-badge[data-cat="聖淘沙"] {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .map-cat-badge[data-cat="市區"] {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .map-status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--red-dashed);
+      background: var(--red-soft);
+      color: var(--red-ink);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .map-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .map-desc {
+      margin: 5px 0 0;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .map-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 13px;
+      padding-top: 13px;
+      border-top: 1.5px dashed rgba(30, 28, 26, 0.28);
+    }
+
+    .map-btn {
+      min-height: 48px;
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: var(--border-ink);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-hard);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .map-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .map-btn--pdf {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .map-btn--pdf:hover {
+      background: var(--apricot-bg);
+    }
+
+    .map-btn--gmaps {
+      background: var(--primary);
+      color: #fffdf8;
+    }
+
+    .map-btn--gmaps:hover {
+      background: var(--primary-hover);
+    }
+
+    .map-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-hard-press);
+    }
+
+    .map-btn--pending {
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      border: 2px dashed var(--ink-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
@@ -1187,16 +1371,17 @@
       width: 100%;
       max-width: 540px;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-      padding: 8px 14px calc(env(safe-area-inset-bottom) + 10px);
+      padding: 8px 10px calc(env(safe-area-inset-bottom) + 10px);
       background-color: var(--bg);
       border-top: var(--border-ink);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
       z-index: 40;
     }
 
     .nav-item {
+      min-height: 54px;
       border: var(--border-ink);
       border-radius: 12px;
       background: var(--surface);
@@ -1206,9 +1391,11 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
+      padding: 4px 2px;
       cursor: pointer;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
+      white-space: nowrap;
       box-shadow: var(--shadow-hard);
       transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
     }
@@ -1219,8 +1406,8 @@
     }
 
     .nav-item svg {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       stroke: currentColor;
       fill: none;
       stroke-width: 2.1;
@@ -1458,6 +1645,12 @@
           <div id="daily-summary-list" class="daily-list"></div>
         </div>
       </section>
+
+      <!-- ==================== TAB 4: 地圖 ==================== -->
+      <section id="panel-maps" class="tab-panel" aria-label="園區與景點地圖">
+        <div id="map-pills" class="map-pills" role="tablist" aria-label="篩選地圖區域"></div>
+        <div id="maps-container" class="map-list"></div>
+      </section>
     </main>
 
     <!-- Bottom Tab Navigation -->
@@ -1484,6 +1677,14 @@
           <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
         </svg>
         <span>分類總計</span>
+      </button>
+      <button type="button" id="nav-maps" class="nav-item" data-tab="maps" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+          <line x1="8" y1="2" x2="8" y2="18"></line>
+          <line x1="16" y1="6" x2="16" y2="22"></line>
+        </svg>
+        <span>地圖</span>
       </button>
     </nav>
   </div>
@@ -1740,10 +1941,64 @@
       }
     ];
 
+    const MAP_CATEGORIES = ["全部", "飯店", "雙園", "聖淘沙", "市區"];
+
+    const MAP_ITEMS = [
+      {
+        id: "sg-overview",
+        category: "市區",
+        title: "新加坡全區地圖",
+        desc: "交通與分區總覽（牛車水、濱海灣、烏節路、聖淘沙與萬態相對位置一目了然）。",
+        pdfUrl: "https://drive.google.com/file/d/1SUOqPJbFwmvL5GOdF6xmrGTBF9BBnjq7/view?usp=drivesdk",
+        mapsQuery: "Singapore"
+      },
+      {
+        id: "singapore-zoo",
+        category: "雙園",
+        title: "新加坡動物園",
+        desc: "07:50 富麗華出發往 Mandai Wildlife EAST，建議 08:30 入園；先看 10:30 海獅秀再搭 Tram 跳站省腳力。",
+        pdfUrl: "https://drive.google.com/file/d/1ixX2bC55ZyUfTlx5EesvLcxWG4ex8Hjk/view?usp=drivesdk",
+        mapsQuery: "Singapore Zoo Mandai Wildlife Reserve"
+      },
+      {
+        id: "river-wonders",
+        category: "雙園",
+        title: "河川生態園",
+        desc: "12:30 搶 14:30 Once Upon A River、亞馬遜探索船限 106cm（106–135cm 需成人陪同）。",
+        pdfUrl: "https://drive.google.com/file/d/1KqNAIPVEO1aulkCkrdbiUWu5ciTylqqs/view?usp=drivesdk",
+        mapsQuery: "River Wonders Singapore"
+      },
+      {
+        id: "furama-chinatown",
+        category: "飯店",
+        title: "富麗華城市中心周邊",
+        desc: "D1–D3 入住、步行可達牛車水地鐵站（Chinatown MRT）與松發肉骨茶。",
+        pdfUrl: "https://drive.google.com/file/d/1z9r-vR52eahxLI4NjMs5Z--6UY2jnnB5/view?usp=drivesdk",
+        mapsQuery: "Furama City Centre Singapore"
+      },
+      {
+        id: "sentosa-island",
+        category: "聖淘沙",
+        title: "聖淘沙全島地圖",
+        desc: "怡豐城 3F 搭聖淘沙捷運或叫 Grab 入島，Skyline Luge 斜坡滑車與新加坡海洋生態館。",
+        pdfUrl: "",
+        mapsQuery: "Sentosa Island Singapore"
+      },
+      {
+        id: "mbs-marina-bay",
+        category: "飯店",
+        title: "濱海灣金沙酒店周邊",
+        desc: "D4–D5 入住、空橋步行直達濱海灣花園（花穹／雲霧林）、超級樹與魚尾獅公園。",
+        pdfUrl: "",
+        mapsQuery: "Marina Bay Sands Singapore"
+      }
+    ];
+
     // ==================== 狀態管理 ====================
     const state = {
       activeTab: "itinerary",
       selectedDayFilter: "ALL",
+      selectedMapCategory: "全部",
       expenses: [],
       lastSyncedAt: null,
       syncState: "idle", // idle | syncing | synced | offline
@@ -1765,6 +2020,8 @@
       syncLabel: document.getElementById("sync-label"),
       dayPills: document.getElementById("day-pills"),
       itineraryContainer: document.getElementById("itinerary-container"),
+      mapPills: document.getElementById("map-pills"),
+      mapsContainer: document.getElementById("maps-container"),
       expenseForm: document.getElementById("expense-form"),
       inputDate: document.getElementById("input-date"),
       dateShortcuts: document.getElementById("date-shortcuts"),
@@ -1794,7 +2051,8 @@
       tabPanels: {
         itinerary: document.getElementById("panel-itinerary"),
         ledger: document.getElementById("panel-ledger"),
-        summary: document.getElementById("panel-summary")
+        summary: document.getElementById("panel-summary"),
+        maps: document.getElementById("panel-maps")
       }
     };
 
@@ -2214,6 +2472,62 @@
           ${d.alert ? `<div class="alert-box"><strong>貼心提醒：</strong>${escapeHtml(d.alert)}</div>` : ""}
         </article>
       `).join("");
+    }
+
+    // ==================== 地圖渲染 ====================
+    function renderMaps() {
+      el.mapPills.innerHTML = MAP_CATEGORIES.map((cat) => `
+        <button type="button"
+          class="map-pill ${state.selectedMapCategory === cat ? "active" : ""}"
+          data-map-cat="${escapeHtml(cat)}"
+          role="tab"
+          aria-selected="${state.selectedMapCategory === cat}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      const filtered = state.selectedMapCategory === "全部"
+        ? MAP_ITEMS
+        : MAP_ITEMS.filter((item) => item.category === state.selectedMapCategory);
+
+      el.mapsContainer.innerHTML = filtered.map((item) => {
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapsQuery)}`;
+        const hasPdf = Boolean(item.pdfUrl && item.pdfUrl.trim());
+        const pdfAction = hasPdf
+          ? `<a class="map-btn map-btn--pdf" href="${escapeHtml(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>看園區導覽圖</span>
+            </a>`
+          : `<button type="button" class="map-btn map-btn--pending" disabled aria-disabled="true">
+              <span>導覽圖準備中</span>
+            </button>`;
+
+        return `
+          <article class="map-card">
+            <div class="map-card-top">
+              <span class="map-cat-badge" data-cat="${escapeHtml(item.category)}">${escapeHtml(item.category)}</span>
+              ${hasPdf ? "" : `<span class="map-status-tag">PDF 待補連結</span>`}
+            </div>
+            <h3 class="map-title">${escapeHtml(item.title)}</h3>
+            <p class="map-desc">${escapeHtml(item.desc)}</p>
+            <div class="map-actions">
+              ${pdfAction}
+              <a class="map-btn map-btn--gmaps" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>開 Google Maps</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     // ==================== 記帳表單控制 ====================
@@ -2715,6 +3029,14 @@
         if (!btn) return;
         handleDeleteExpense(btn.dataset.deleteId || "");
       });
+
+      // 地圖區域篩選
+      el.mapPills.addEventListener("click", (e) => {
+        const pill = e.target.closest(".map-pill");
+        if (!pill) return;
+        state.selectedMapCategory = pill.dataset.mapCat || "全部";
+        renderMaps();
+      });
     }
 
     // ==================== 初始化 ====================
@@ -2723,6 +3045,7 @@
       loadCache();
       el.inputFxRate.value = String(getFxRateForCurrency(state.form.currency));
       renderItinerary();
+      renderMaps();
       renderFormControls();
       updateTwdPreview();
       renderExpenseViews();
