@@ -1574,6 +1574,71 @@
     .food-marker-dot--早餐 { background: #facc15; }
     .food-marker-dot--超市 { background: #16a34a; }
 
+    /* Pinned Hotel Landmark Badges */
+    .hotel-marker-wrap {
+      background: transparent;
+      border: none;
+    }
+
+    .hotel-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 2.5px solid #1e1c1a;
+      color: #fffdf8;
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 3px 3px 0 #1e1c1a;
+      position: relative;
+      animation: hotelPulse 2.6s ease-in-out infinite;
+    }
+
+    .hotel-badge::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%) rotate(45deg);
+      width: 10px;
+      height: 10px;
+      border-right: 2.5px solid #1e1c1a;
+      border-bottom: 2.5px solid #1e1c1a;
+      background: inherit;
+    }
+
+    .hotel-badge--furama {
+      background: #1B4353;
+    }
+
+    .hotel-badge--mbs {
+      background: #8B2635;
+    }
+
+    @keyframes hotelPulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.04); }
+    }
+
+    .food-legend-item--hotel {
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #1B4353;
+      color: #fffdf8;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .food-section-group.hidden {
+      display: none;
+    }
+
     /* Leaflet Popup in Journal Style */
     .leaflet-popup-content-wrapper {
       background: #fffdf8 !important;
@@ -1608,6 +1673,8 @@
     .food-popup-cat--餐廳 { background: #ffedd5; color: #9a3412; }
     .food-popup-cat--早餐 { background: #fef9c3; color: #854d0e; }
     .food-popup-cat--超市 { background: #dcfce7; color: #166534; }
+    .food-popup-cat--住宿 { background: #1B4353; color: #fffdf8; }
+    .food-popup-cat--住宿-mbs { background: #8B2635; color: #fffdf8; }
 
     .food-popup-title {
       margin: 0;
@@ -2143,6 +2210,7 @@
               <span class="food-legend-item"><span class="legend-dot legend-dot--restaurant"></span>餐廳</span>
               <span class="food-legend-item"><span class="legend-dot legend-dot--breakfast"></span>早餐</span>
               <span class="food-legend-item"><span class="legend-dot legend-dot--market"></span>超市</span>
+              <span class="food-legend-item food-legend-item--hotel">🏨 住宿（常駐）</span>
             </div>
             <button type="button" id="btn-reset-food-map" class="reset-map-btn">重置視野（顯示全部）</button>
           </div>
@@ -2151,24 +2219,30 @@
         </article>
 
         <!-- (C) 餐廳與早餐清單 -->
-        <div class="food-group-banner">
-          <h2>正餐／熟食中心</h2>
-          <span>皆適合不吃太辣・四大四小</span>
+        <div id="food-section-dining" class="food-section-group">
+          <div class="food-group-banner">
+            <h2>正餐／熟食中心</h2>
+            <span>皆適合不吃太辣・四大四小</span>
+          </div>
+          <div id="food-dinings-list" class="food-list"></div>
         </div>
-        <div id="food-dinings-list" class="food-list"></div>
 
-        <div class="food-group-banner food-group-banner--breakfast">
-          <h2>每日早餐推薦</h2>
-          <span>D2–D6 順路暖胃早餐</span>
+        <div id="food-section-breakfast" class="food-section-group">
+          <div class="food-group-banner food-group-banner--breakfast">
+            <h2>每日早餐推薦</h2>
+            <span>D2–D6 順路暖胃早餐</span>
+          </div>
+          <div id="food-breakfasts-list" class="food-list"></div>
         </div>
-        <div id="food-breakfasts-list" class="food-list"></div>
 
         <!-- (D) 大型超市清單 -->
-        <div class="food-group-banner food-group-banner--market">
-          <h2>大型超市清單</h2>
-          <span>採買八人份早餐、牛奶、水果</span>
+        <div id="food-section-market" class="food-section-group">
+          <div class="food-group-banner food-group-banner--market">
+            <h2>大型超市清單</h2>
+            <span>採買八人份早餐、牛奶、水果</span>
+          </div>
+          <div id="food-markets-list" class="food-list"></div>
         </div>
-        <div id="food-markets-list" class="food-list"></div>
       </section>
 
       <!-- ==================== TAB 4: 地圖 ==================== -->
@@ -2799,6 +2873,32 @@
       }
     ];
 
+    // 常駐顯示於互動美食地圖的兩間住宿飯店（不混入下方餐飲清單）
+    const FOOD_HOTELS = [
+      {
+        id: "hotel-furama",
+        name: "Furama City Centre",
+        shortLabel: "富麗華",
+        stayDays: "D1–D3 住宿",
+        address: "60 Eu Tong Sen St, Singapore 059804",
+        badgeClass: "furama",
+        popupCatClass: "住宿",
+        lat: 1.2862,
+        lng: 103.8446
+      },
+      {
+        id: "hotel-mbs",
+        name: "Marina Bay Sands",
+        shortLabel: "金沙",
+        stayDays: "D4–D5 住宿",
+        address: "10 Bayfront Ave, Singapore 018956",
+        badgeClass: "mbs",
+        popupCatClass: "住宿-mbs",
+        lat: 1.2834,
+        lng: 103.8607
+      }
+    ];
+
     // ==================== 狀態管理 ====================
     const state = {
       activeTab: "itinerary",
@@ -2836,6 +2936,11 @@
       foodMapCount: document.getElementById("food-map-count"),
       btnResetFoodMap: document.getElementById("btn-reset-food-map"),
       foodMapEl: document.getElementById("food-map"),
+      foodSections: {
+        dining: document.getElementById("food-section-dining"),
+        breakfast: document.getElementById("food-section-breakfast"),
+        market: document.getElementById("food-section-market")
+      },
       foodDiningsList: document.getElementById("food-dinings-list"),
       foodBreakfastsList: document.getElementById("food-breakfasts-list"),
       foodMarketsList: document.getElementById("food-markets-list"),
@@ -3257,6 +3362,7 @@
     // ==================== 飲食分頁：互動地圖與清單 ====================
     let foodMap = null;
     let foodMarkerLayer = null;
+    let hotelPinnedLayer = null;
     let foodMapHasFittedOnce = false;
     const foodMarkersById = new Map();
 
@@ -3281,6 +3387,42 @@
       return FOOD_SPOTS.filter((s) => s.category === state.selectedFoodCategory);
     }
 
+    function renderPinnedHotels() {
+      if (!foodMap || !hotelPinnedLayer || typeof window.L === "undefined") return;
+      hotelPinnedLayer.clearLayers();
+
+      for (const hotel of FOOD_HOTELS) {
+        const icon = L.divIcon({
+          className: "hotel-marker-wrap",
+          html: `<div class="hotel-badge hotel-badge--${escapeHtml(hotel.badgeClass)}" title="${escapeHtml(hotel.name)}"><span>🏨</span><span>${escapeHtml(hotel.shortLabel)}</span></div>`,
+          iconSize: [86, 36],
+          iconAnchor: [43, 38],
+          popupAnchor: [0, -34]
+        });
+
+        const navUrl = buildFoodGoogleMapsUrl(hotel);
+        const popupHtml = `
+          <div>
+            <span class="food-popup-cat food-popup-cat--${escapeHtml(hotel.popupCatClass)}">🏨 ${escapeHtml(hotel.stayDays)}</span>
+            <h4 class="food-popup-title">${escapeHtml(hotel.name)}（${escapeHtml(hotel.shortLabel)}）</h4>
+            <div class="food-popup-meta">
+              <div><strong>地址：</strong>${escapeHtml(hotel.address)}</div>
+            </div>
+            <a class="food-popup-nav" href="${escapeHtml(navUrl)}" target="_blank" rel="noopener noreferrer">
+              在 Google 地圖開啟導航
+            </a>
+          </div>
+        `;
+
+        L.marker([hotel.lat, hotel.lng], {
+          icon,
+          zIndexOffset: 1000
+        })
+          .bindPopup(popupHtml, { maxWidth: 265 })
+          .addTo(hotelPinnedLayer);
+      }
+    }
+
     function initFoodMapIfNeeded() {
       if (foodMap) return;
       if (typeof window.L === "undefined") {
@@ -3303,13 +3445,18 @@
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(foodMap);
 
+      // 餐廳／早餐／超市可篩選圖層（切換篩選只清除此圖層）
       foodMarkerLayer = L.layerGroup().addTo(foodMap);
+      // 住宿飯店常駐圖層（Pinned Layer：永不隨篩選清除）
+      hotelPinnedLayer = L.layerGroup().addTo(foodMap);
+
+      renderPinnedHotels();
       renderFoodMapMarkers();
     }
 
     function renderFoodMapMarkers() {
       const spots = getFilteredFoodSpots();
-      el.foodMapCount.textContent = `顯示 ${spots.length} / 共 ${FOOD_SPOTS.length} 個地點`;
+      el.foodMapCount.textContent = `顯示 ${spots.length} / 共 ${FOOD_SPOTS.length} 個地點（含 2 間常駐飯店）`;
 
       if (!foodMap || !foodMarkerLayer || typeof window.L === "undefined") return;
 
@@ -3351,13 +3498,17 @@
     function fitFoodMapBounds() {
       if (!foodMap || typeof window.L === "undefined") return;
       const spots = getFilteredFoodSpots();
-      if (spots.length === 0) return;
-      if (spots.length === 1) {
-        foodMap.setView([spots[0].lat, spots[0].lng], 16);
+      const allCoords = [
+        ...spots.map((s) => [s.lat, s.lng]),
+        ...FOOD_HOTELS.map((h) => [h.lat, h.lng])
+      ];
+      if (allCoords.length === 0) return;
+      if (allCoords.length === 1) {
+        foodMap.setView(allCoords[0], 16);
         return;
       }
-      const bounds = L.latLngBounds(spots.map((s) => [s.lat, s.lng]));
-      foodMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
+      const bounds = L.latLngBounds(allCoords);
+      foodMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
     }
 
     function focusFoodSpotOnMap(spotId) {
@@ -3368,6 +3519,7 @@
         state.selectedFoodCategory = "全部";
         renderFoodMapPills();
         renderFoodMapMarkers();
+        renderFoodLists();
       }
 
       initFoodMapIfNeeded();
@@ -3423,7 +3575,13 @@
       el.foodDiningsList.innerHTML = dinings.map(buildFoodCardHtml).join("");
       el.foodBreakfastsList.innerHTML = breakfasts.map(buildFoodCardHtml).join("");
       el.foodMarketsList.innerHTML = markets.map(buildFoodCardHtml).join("");
-      el.foodMapCount.textContent = `顯示 ${getFilteredFoodSpots().length} / 共 ${FOOD_SPOTS.length} 個地點`;
+
+      const cat = state.selectedFoodCategory;
+      el.foodSections.dining.classList.toggle("hidden", cat !== "全部" && cat !== "餐廳");
+      el.foodSections.breakfast.classList.toggle("hidden", cat !== "全部" && cat !== "早餐");
+      el.foodSections.market.classList.toggle("hidden", cat !== "全部" && cat !== "超市");
+
+      el.foodMapCount.textContent = `顯示 ${getFilteredFoodSpots().length} / 共 ${FOOD_SPOTS.length} 個地點（含 2 間常駐飯店）`;
     }
 
     // ==================== 行程渲染 ====================
@@ -4054,7 +4212,7 @@
         handleDeleteExpense(btn.dataset.deleteId || "");
       });
 
-      // 飲食互動地圖分類篩選
+      // 飲食互動地圖分類篩選（只篩選餐飲／超市標記與下方清單，常駐飯店圖層永不清除）
       el.foodMapPills.addEventListener("click", (e) => {
         const pill = e.target.closest(".map-pill");
         if (!pill) return;
@@ -4062,15 +4220,17 @@
         renderFoodMapPills();
         initFoodMapIfNeeded();
         renderFoodMapMarkers();
+        renderFoodLists();
         fitFoodMapBounds();
       });
 
-      // 飲食互動地圖重置視野（顯示全部）
+      // 飲食互動地圖重置視野（顯示全部，範圍包含兩間常駐飯店）
       el.btnResetFoodMap.addEventListener("click", () => {
         state.selectedFoodCategory = "全部";
         renderFoodMapPills();
         initFoodMapIfNeeded();
         renderFoodMapMarkers();
+        renderFoodLists();
         fitFoodMapBounds();
       });
 
