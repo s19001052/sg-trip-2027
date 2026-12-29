@@ -1182,8 +1182,10 @@
     .map-pills {
       display: flex;
       gap: 9px;
+      max-width: 100%;
       overflow-x: auto;
-      padding: 2px 4px 12px 0;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 6px 12px 0;
       margin-bottom: 6px;
       scrollbar-width: none;
     }
@@ -1202,6 +1204,7 @@
       color: var(--ink);
       font-size: 0.83rem;
       font-weight: 800;
+      white-space: nowrap;
       cursor: pointer;
       box-shadow: var(--shadow-hard);
       transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
@@ -1264,6 +1267,11 @@
     .map-cat-badge[data-cat="市區"] {
       background: var(--surface-subtle);
       color: var(--ink);
+    }
+
+    .map-cat-badge[data-cat="捷運"] {
+      background: #e6eff8;
+      color: #1e3a5f;
     }
 
     .map-status-tag {
@@ -1941,7 +1949,7 @@
       }
     ];
 
-    const MAP_CATEGORIES = ["全部", "飯店", "雙園", "聖淘沙", "市區"];
+    const MAP_CATEGORIES = ["全部", "飯店", "雙園", "聖淘沙", "市區", "捷運"];
 
     const MAP_ITEMS = [
       {
@@ -1991,6 +1999,14 @@
         desc: "D4–D5 入住、空橋步行直達濱海灣花園（花穹／雲霧林）、超級樹與魚尾獅公園。",
         pdfUrl: "",
         mapsQuery: "Marina Bay Sands Singapore"
+      },
+      {
+        id: "sg-mrt-network",
+        category: "捷運",
+        title: "新加坡 MRT 捷運路網圖",
+        desc: "牛車水（Chinatown）、港灣/怡豐城、濱海灣金沙與烏節路轉乘參考；三代同堂與大行李建議改搭包車或 Grab。",
+        pdfUrl: "https://www.lta.gov.sg/content/dam/ltagov/getting_around/public_transport/rail_network/pdf/SM_CH_(Ver251126)_TEL-DTL3e.pdf",
+        mapsQuery: "Singapore MRT Map"
       }
     ];
 
