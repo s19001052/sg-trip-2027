@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <style>
     :root {
       --bg: #f6efe0;
@@ -1370,6 +1371,431 @@
       cursor: not-allowed;
     }
 
+    /* Ledger Sub-tab Pills (同行程天數膠囊風格) */
+    .subtab-pills {
+      display: flex;
+      gap: 10px;
+      padding: 2px 4px 12px 0;
+      margin-bottom: 6px;
+    }
+
+    .subtab-pill {
+      flex: 1;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: var(--border-ink);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: var(--shadow-hard);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .subtab-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-hard-press);
+    }
+
+    .subtab-pill.active {
+      background: var(--primary);
+      color: #fffdf8;
+    }
+
+    .ledger-subpanel {
+      display: none;
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+
+    .ledger-subpanel.active {
+      display: block;
+    }
+
+    /* Food Tab (飲食分頁：注意事項、互動美食地圖、餐廳/早餐/超市票卡) */
+    .dining-notice-card {
+      background: #fff9f7;
+      border: var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 15px 15px 14px;
+      box-shadow: var(--shadow-hard);
+      margin-bottom: 16px;
+    }
+
+    .dining-notice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 11px;
+      border-bottom: 1.6px dashed var(--red-dashed);
+    }
+
+    .dining-notice-head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--red-ink);
+    }
+
+    .notice-group {
+      margin-bottom: 11px;
+    }
+
+    .notice-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .notice-group-title {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1.6px dashed var(--red-dashed);
+      background: var(--red-soft);
+      color: var(--red-ink);
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .notice-bullets {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .notice-bullets strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .food-map-card {
+      background: var(--surface);
+      border: var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-hard);
+      margin-bottom: 16px;
+    }
+
+    .food-map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .food-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .food-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.8px solid var(--ink);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .legend-dot--restaurant { background: #f97316; }
+    .legend-dot--breakfast { background: #facc15; }
+    .legend-dot--market { background: #16a34a; }
+
+    .reset-map-btn {
+      padding: 6px 11px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: var(--border-ink);
+      background: var(--apricot-bg);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-hard);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .reset-map-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: var(--shadow-hard-press);
+    }
+
+    .food-map-box {
+      width: 100%;
+      height: 350px;
+      border: var(--border-ink);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface-subtle);
+      position: relative;
+      z-index: 1;
+    }
+
+    .food-marker-wrap {
+      background: transparent;
+      border: none;
+    }
+
+    .food-marker-dot {
+      width: 20px;
+      height: 20px;
+      margin: 6px;
+      border-radius: 50%;
+      border: 2.5px solid #1e1c1a;
+      box-shadow: 2px 2px 0 #1e1c1a;
+      transition: transform 0.12s ease;
+    }
+
+    .food-marker-dot--餐廳 { background: #f97316; }
+    .food-marker-dot--早餐 { background: #facc15; }
+    .food-marker-dot--超市 { background: #16a34a; }
+
+    /* Leaflet Popup in Journal Style */
+    .leaflet-popup-content-wrapper {
+      background: #fffdf8 !important;
+      color: #1e1c1a !important;
+      border: 2.5px solid #1e1c1a !important;
+      border-radius: 12px !important;
+      box-shadow: 4px 4px 0 #1e1c1a !important;
+      padding: 0 !important;
+    }
+
+    .leaflet-popup-tip {
+      background: #1e1c1a !important;
+    }
+
+    .leaflet-popup-content {
+      margin: 12px 13px !important;
+      font-family: "Noto Sans TC", sans-serif !important;
+      min-width: 210px;
+      max-width: 250px;
+    }
+
+    .food-popup-cat {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #1e1c1a;
+      font-size: 0.68rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .food-popup-cat--餐廳 { background: #ffedd5; color: #9a3412; }
+    .food-popup-cat--早餐 { background: #fef9c3; color: #854d0e; }
+    .food-popup-cat--超市 { background: #dcfce7; color: #166534; }
+
+    .food-popup-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #1e1c1a;
+      line-height: 1.35;
+    }
+
+    .food-popup-meta {
+      margin: 5px 0 0;
+      font-size: 0.76rem;
+      color: #433e38;
+      line-height: 1.45;
+    }
+
+    .food-popup-note {
+      margin: 5px 0 0;
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 1.5px dashed #cf352e;
+      background: #fff2f1;
+      color: #b91c1c;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .food-popup-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 9px;
+      padding: 8px 10px;
+      min-height: 38px;
+      border-radius: 9px;
+      border: 2px solid #1e1c1a;
+      background: #0f5d4e;
+      color: #fffdf8 !important;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none !important;
+      box-shadow: 3px 3px 0 #1e1c1a;
+    }
+
+    .food-group-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: var(--border-ink);
+      background: var(--primary-soft);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .food-group-banner h2 {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .food-group-banner span {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .food-group-banner--breakfast {
+      background: #fef9c3;
+    }
+
+    .food-group-banner--breakfast h2 {
+      color: #854d0e;
+    }
+
+    .food-group-banner--market {
+      background: #dcfce7;
+    }
+
+    .food-group-banner--market h2 {
+      color: #166534;
+    }
+
+    .food-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .food-card {
+      background: var(--surface);
+      border: var(--border-ink);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-hard);
+    }
+
+    .food-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .food-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .food-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1.8px solid var(--ink);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .food-cat-badge--餐廳 { background: #ffedd5; color: #9a3412; }
+    .food-cat-badge--早餐 { background: #fef9c3; color: #854d0e; }
+    .food-cat-badge--超市 { background: #dcfce7; color: #166534; }
+
+    .food-day-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 0.71rem;
+      font-weight: 800;
+    }
+
+    .food-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .food-meta {
+      margin: 6px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
+    .food-meta strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .food-tip {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--red-dashed);
+      background: var(--red-soft);
+      color: var(--red-ink);
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .food-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed rgba(30, 28, 26, 0.28);
+    }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
@@ -1522,136 +1948,227 @@
 
       <!-- ==================== TAB 2: 記帳 ==================== -->
       <section id="panel-ledger" class="tab-panel" aria-label="旅遊記帳">
-        <div class="card">
-          <div class="section-heading">
-            <h2>新增一筆花費</h2>
-            <span class="section-meta">自動計算台幣快照</span>
-          </div>
-
-          <form id="expense-form" class="form-grid" novalidate>
-            <!-- 日期 -->
-            <div class="field-group">
-              <label class="field-label" for="input-date">
-                <span>日期</span>
-                <span class="field-hint">可點下方快速選旅遊日</span>
-              </label>
-              <input type="date" id="input-date" class="input-control num" required>
-              <div id="date-shortcuts" class="date-shortcuts" aria-label="快速選擇旅遊日期"></div>
-            </div>
-
-            <!-- 購買品項分類 -->
-            <div class="field-group">
-              <span class="field-label">購買品項分類</span>
-              <div id="category-choices" class="choice-grid-3" role="radiogroup" aria-label="購買品項分類"></div>
-            </div>
-
-            <!-- 品項名稱 -->
-            <div class="field-group">
-              <label class="field-label" for="input-item">
-                <span>品項名稱</span>
-                <span class="field-hint">選填</span>
-              </label>
-              <input type="text" id="input-item" class="input-control" placeholder="例如：松發肉骨茶、Skyline Luge 門票（可留空）" maxlength="80">
-            </div>
-
-            <!-- 付款人 -->
-            <div class="field-group">
-              <span class="field-label">
-                <span>付款人</span>
-                <span class="field-hint">僅作紀錄，不拆帳分攤</span>
-              </span>
-              <div id="payer-choices" class="choice-grid-4" role="radiogroup" aria-label="付款人"></div>
-            </div>
-
-            <!-- 幣別 -->
-            <div class="field-group">
-              <span class="field-label">幣別</span>
-              <div id="currency-choices" class="choice-grid-2" role="radiogroup" aria-label="幣別"></div>
-            </div>
-
-            <!-- 原幣金額 & 匯率快照 -->
-            <div class="field-row-2">
-              <div class="field-group">
-                <label class="field-label" for="input-amount-raw">原幣金額</label>
-                <input type="number" id="input-amount-raw" class="input-control num" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="input-fx-rate">匯率快照</label>
-                <input type="number" id="input-fx-rate" class="input-control num" inputmode="decimal" step="0.01" min="0.01" value="24.5" required>
-              </div>
-            </div>
-
-            <!-- 台幣快照即時預覽 -->
-            <div class="twd-preview">
-              <span>台幣金額快照（四捨五入）</span>
-              <strong id="twd-preview-value" class="num">NT$ 0</strong>
-            </div>
-
-            <!-- 備註 -->
-            <div class="field-group">
-              <label class="field-label" for="input-note">
-                <span>備註</span>
-                <span class="field-hint">選填（店家、信用卡等）</span>
-              </label>
-              <input type="text" id="input-note" class="input-control" placeholder="例如：刷卡、牛車水分店、6 人份" maxlength="160">
-            </div>
-
-            <div id="form-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
-
-            <button type="submit" id="btn-submit" class="submit-btn">
-              <span id="submit-label">儲存並寫入雲端帳本</span>
-            </button>
-          </form>
+        <!-- 記帳子分頁切換膠囊 -->
+        <div id="ledger-sub-pills" class="subtab-pills" role="tablist" aria-label="記帳子分頁">
+          <button type="button" id="subtab-entry" class="subtab-pill active" data-subtab="entry" role="tab" aria-selected="true">
+            新增 / 明細
+          </button>
+          <button type="button" id="subtab-summary" class="subtab-pill" data-subtab="summary" role="tab" aria-selected="false">
+            分類總計
+          </button>
         </div>
 
-        <!-- 最新花費清單 -->
-        <div class="card">
-          <div class="section-heading">
-            <h2>最新花費紀錄</h2>
-            <span id="list-count" class="section-meta num">共 0 筆</span>
+        <!-- 子分頁 1：新增 / 明細 -->
+        <div id="ledger-sub-entry" class="ledger-subpanel active" role="tabpanel" aria-labelledby="subtab-entry">
+          <div class="card">
+            <div class="section-heading">
+              <h2>新增一筆花費</h2>
+              <span class="section-meta">自動計算台幣快照</span>
+            </div>
+
+            <form id="expense-form" class="form-grid" novalidate>
+              <!-- 日期 -->
+              <div class="field-group">
+                <label class="field-label" for="input-date">
+                  <span>日期</span>
+                  <span class="field-hint">可點下方快速選旅遊日</span>
+                </label>
+                <input type="date" id="input-date" class="input-control num" required>
+                <div id="date-shortcuts" class="date-shortcuts" aria-label="快速選擇旅遊日期"></div>
+              </div>
+
+              <!-- 購買品項分類 -->
+              <div class="field-group">
+                <span class="field-label">購買品項分類</span>
+                <div id="category-choices" class="choice-grid-3" role="radiogroup" aria-label="購買品項分類"></div>
+              </div>
+
+              <!-- 品項名稱 -->
+              <div class="field-group">
+                <label class="field-label" for="input-item">
+                  <span>品項名稱</span>
+                  <span class="field-hint">選填</span>
+                </label>
+                <input type="text" id="input-item" class="input-control" placeholder="例如：松發肉骨茶、Skyline Luge 門票（可留空）" maxlength="80">
+              </div>
+
+              <!-- 付款人 -->
+              <div class="field-group">
+                <span class="field-label">
+                  <span>付款人</span>
+                  <span class="field-hint">僅作紀錄，不拆帳分攤</span>
+                </span>
+                <div id="payer-choices" class="choice-grid-4" role="radiogroup" aria-label="付款人"></div>
+              </div>
+
+              <!-- 幣別 -->
+              <div class="field-group">
+                <span class="field-label">幣別</span>
+                <div id="currency-choices" class="choice-grid-2" role="radiogroup" aria-label="幣別"></div>
+              </div>
+
+              <!-- 原幣金額 & 匯率快照 -->
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label class="field-label" for="input-amount-raw">原幣金額</label>
+                  <input type="number" id="input-amount-raw" class="input-control num" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00" required>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-fx-rate">匯率快照</label>
+                  <input type="number" id="input-fx-rate" class="input-control num" inputmode="decimal" step="0.01" min="0.01" value="24.5" required>
+                </div>
+              </div>
+
+              <!-- 台幣快照即時預覽 -->
+              <div class="twd-preview">
+                <span>台幣金額快照（四捨五入）</span>
+                <strong id="twd-preview-value" class="num">NT$ 0</strong>
+              </div>
+
+              <!-- 備註 -->
+              <div class="field-group">
+                <label class="field-label" for="input-note">
+                  <span>備註</span>
+                  <span class="field-hint">選填（店家、信用卡等）</span>
+                </label>
+                <input type="text" id="input-note" class="input-control" placeholder="例如：刷卡、牛車水分店、6 人份" maxlength="160">
+              </div>
+
+              <div id="form-feedback" class="feedback-banner" role="status" aria-live="polite"></div>
+
+              <button type="submit" id="btn-submit" class="submit-btn">
+                <span id="submit-label">儲存並寫入雲端帳本</span>
+              </button>
+            </form>
           </div>
 
-          <div class="filter-bar">
-            <select id="filter-date" class="filter-select" aria-label="依日期篩選">
-              <option value="all">全部日期</option>
-            </select>
-            <select id="filter-category" class="filter-select" aria-label="依分類篩選">
-              <option value="all">全部分類</option>
-            </select>
+          <!-- 最新花費清單 -->
+          <div class="card">
+            <div class="section-heading">
+              <h2>最新花費紀錄</h2>
+              <span id="list-count" class="section-meta num">共 0 筆</span>
+            </div>
+
+            <div class="filter-bar">
+              <select id="filter-date" class="filter-select" aria-label="依日期篩選">
+                <option value="all">全部日期</option>
+              </select>
+              <select id="filter-category" class="filter-select" aria-label="依分類篩選">
+                <option value="all">全部分類</option>
+              </select>
+            </div>
+
+            <div id="list-feedback" class="feedback-banner list-feedback" role="status" aria-live="polite"></div>
+            <div id="expense-list" class="expense-list"></div>
+            <p id="cache-status-note" class="footer-note"></p>
+          </div>
+        </div>
+
+        <!-- 子分頁 2：分類總計（由原獨立分頁完整整合） -->
+        <div id="ledger-sub-summary" class="ledger-subpanel" role="tabpanel" aria-labelledby="subtab-summary">
+          <div class="card total-hero">
+            <div class="total-hero-label">整趟總花費（台幣快照）</div>
+            <div id="summary-total-twd" class="total-hero-amount num">NT$ 0</div>
+            <div class="total-hero-sub num">
+              <span id="summary-total-count">共 0 筆紀錄</span>
+              <span id="summary-raw-breakdown">SGD 0 · TWD 0</span>
+            </div>
           </div>
 
-          <div id="list-feedback" class="feedback-banner list-feedback" role="status" aria-live="polite"></div>
-          <div id="expense-list" class="expense-list"></div>
-          <p id="cache-status-note" class="footer-note"></p>
+          <div class="card">
+            <div class="section-heading">
+              <h2>各購買品項分類小計</h2>
+              <span class="section-meta">依台幣快照加總</span>
+            </div>
+            <div id="category-summary-list" class="cat-summary-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-heading">
+              <h2>每日花費小計</h2>
+              <span class="section-meta">僅供行程預算參考</span>
+            </div>
+            <div id="daily-summary-list" class="daily-list"></div>
+          </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 分類總計 ==================== -->
-      <section id="panel-summary" class="tab-panel" aria-label="分類總計">
-        <div class="card total-hero">
-          <div class="total-hero-label">整趟總花費（台幣快照）</div>
-          <div id="summary-total-twd" class="total-hero-amount num">NT$ 0</div>
-          <div class="total-hero-sub num">
-            <span id="summary-total-count">共 0 筆紀錄</span>
-            <span id="summary-raw-breakdown">SGD 0 · TWD 0</span>
+      <!-- ==================== TAB 3: 飲食 ==================== -->
+      <section id="panel-food" class="tab-panel" aria-label="新加坡飲食與採買攻略">
+        <!-- (A) 置頂卡片：新加坡用餐注意事項 -->
+        <article class="dining-notice-card" aria-label="新加坡用餐注意事項">
+          <div class="dining-notice-head">
+            <h2>新加坡用餐注意事項</h2>
+            <span class="event-tag warn">紅筆必讀</span>
           </div>
-        </div>
 
-        <div class="card">
-          <div class="section-heading">
-            <h2>各購買品項分類小計</h2>
-            <span class="section-meta">依台幣快照加總</span>
+          <div class="notice-group">
+            <div class="notice-group-title">額外收費地雷</div>
+            <ul class="notice-bullets">
+              <li><strong>濕紙巾：</strong>中餐廳／海鮮樓放桌上的包裝濕紙巾拆封會收費（約 S$0.30–0.50/包），不用可請服務生收走。</li>
+              <li><strong>餐前小菜：</strong>花生、小菜或醃蘿蔔多非免費（約 S$2–5/碟），沒動筷子前可請店員收走。</li>
+              <li><strong>茶水與白開水：</strong>一般餐廳無免費白開水，茶資按人頭算（約 S$1.50–3/人），建議自備水壺。</li>
+              <li><strong>「++」標價：</strong>代表未稅未含服務費，結帳會疊加 10% 服務費 + 9% 消費稅（實際約為標價 1.199 倍）。</li>
+            </ul>
           </div>
-          <div id="category-summary-list" class="cat-summary-list"></div>
-        </div>
 
-        <div class="card">
-          <div class="section-heading">
-            <h2>每日花費小計</h2>
-            <span class="section-meta">僅供行程預算參考</span>
+          <div class="notice-group">
+            <div class="notice-group-title">熟食中心潛規則</div>
+            <ul class="notice-bullets">
+              <li><strong>用面紙佔位（Chope）：</strong>桌上放包面紙代表有人，切勿收走或坐下（貴重物品勿留桌上）。</li>
+              <li><strong>自己收餐盤（強制規定）：</strong>吃完須將餐盤碗筷放至回收架（Tray Return），否則可能被開罰。</li>
+              <li><strong>無免費面紙、不收小費：</strong>請隨身帶袖珍面紙。</li>
+            </ul>
           </div>
-          <div id="daily-summary-list" class="daily-list"></div>
+
+          <div class="notice-group">
+            <div class="notice-group-title">結帳提醒</div>
+            <ul class="notice-bullets">
+              <li>小販中心多收<strong>現金／PayNow</strong>；結帳時核對帳單有無多算濕紙巾、小菜、水或茶資。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- (B) 互動式美食地圖 -->
+        <article class="food-map-card" aria-label="互動式美食地圖">
+          <div class="section-heading">
+            <h2>互動式美食地圖</h2>
+            <span id="food-map-count" class="section-meta num">共 20 個地點</span>
+          </div>
+
+          <div id="food-map-pills" class="map-pills" role="tablist" aria-label="篩選美食地圖分類"></div>
+
+          <div class="food-map-toolbar">
+            <div class="food-legend" aria-label="標記顏色說明">
+              <span class="food-legend-item"><span class="legend-dot legend-dot--restaurant"></span>餐廳</span>
+              <span class="food-legend-item"><span class="legend-dot legend-dot--breakfast"></span>早餐</span>
+              <span class="food-legend-item"><span class="legend-dot legend-dot--market"></span>超市</span>
+            </div>
+            <button type="button" id="btn-reset-food-map" class="reset-map-btn">重置視野（顯示全部）</button>
+          </div>
+
+          <div id="food-map" class="food-map-box" aria-label="新加坡餐廳、早餐與超市互動地圖"></div>
+        </article>
+
+        <!-- (C) 餐廳與早餐清單 -->
+        <div class="food-group-banner">
+          <h2>正餐／熟食中心</h2>
+          <span>皆適合不吃太辣・四大四小</span>
         </div>
+        <div id="food-dinings-list" class="food-list"></div>
+
+        <div class="food-group-banner food-group-banner--breakfast">
+          <h2>每日早餐推薦</h2>
+          <span>D2–D6 順路暖胃早餐</span>
+        </div>
+        <div id="food-breakfasts-list" class="food-list"></div>
+
+        <!-- (D) 大型超市清單 -->
+        <div class="food-group-banner food-group-banner--market">
+          <h2>大型超市清單</h2>
+          <span>採買八人份早餐、牛奶、水果</span>
+        </div>
+        <div id="food-markets-list" class="food-list"></div>
       </section>
 
       <!-- ==================== TAB 4: 地圖 ==================== -->
@@ -1679,12 +2196,13 @@
         </svg>
         <span>記帳</span>
       </button>
-      <button type="button" id="nav-summary" class="nav-item" data-tab="summary" aria-selected="false">
+      <button type="button" id="nav-food" class="nav-item" data-tab="food" aria-selected="false">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
-          <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+          <path d="M7 2v20"></path>
+          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
         </svg>
-        <span>分類總計</span>
+        <span>飲食</span>
       </button>
       <button type="button" id="nav-maps" class="nav-item" data-tab="maps" aria-selected="false">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1697,6 +2215,7 @@
     </nav>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script>
     "use strict";
 
@@ -2010,10 +2529,282 @@
       }
     ];
 
+    const FOOD_CATEGORIES = ["全部", "餐廳", "早餐", "超市"];
+
+    const FOOD_SPOTS = [
+      // ==================== 正餐／熟食中心 (9) ====================
+      {
+        id: "chinatown-complex",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "牛車水",
+        name: "牛車水大廈",
+        queryName: "牛車水大廈 Chinatown Complex",
+        address: "335 Smith St",
+        hours: "營業至 22:00（建議 19:00 前到）",
+        note: "熟食中心選擇多、不辣攤位豐富，適合四大四小各自點餐分食。",
+        lat: 1.2824,
+        lng: 103.8431
+      },
+      {
+        id: "tian-tian",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "Maxwell",
+        name: "天天海南雞飯",
+        queryName: "天天海南雞飯 Maxwell Food Centre",
+        address: "1 Kadayanallur St, #01-10/11 Maxwell Food Centre",
+        hours: "週二至日 08:30–20:00（週一公休）",
+        note: "不辣必點：直接點整隻雞分食，滑嫩多汁、雞飯香濃。",
+        lat: 1.2804,
+        lng: 103.8448
+      },
+      {
+        id: "ah-tai",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "Maxwell",
+        name: "阿仔海南雞飯",
+        queryName: "阿仔海南雞飯 Ah Tai Hainanese Chicken Rice Maxwell",
+        address: "1 Kadayanallur St, #01-07 Maxwell Food Centre",
+        hours: "週一、三至日 11:00–19:30（週二公休）",
+        note: "天天海南雞飯絕佳備案，同樣清甜不辣、排隊通常較短。",
+        lat: 1.2802,
+        lng: 103.8446
+      },
+      {
+        id: "song-fa-chinatown-point",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "唐城坊",
+        name: "Song Fa Bak Kut Teh Chinatown Point",
+        queryName: "Song Fa Bak Kut Teh Chinatown Point",
+        address: "133 New Bridge Rd, #01-04",
+        hours: "週一至四/日 11:00–21:00、五 11:00–21:30、六 10:30–21:30",
+        note: "白胡椒湯頭溫潤不辣、可免費續湯，飯店斜對面走路就到。",
+        lat: 1.2852,
+        lng: 103.8449
+      },
+      {
+        id: "jumbo-riverside-point",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "克拉碼頭",
+        name: "珍寶海鮮 Riverside Point",
+        queryName: "JUMBO Seafood Riverside Point",
+        address: "30 Merchant Rd, #01-01/02",
+        hours: "每日 11:30–23:00",
+        note: "不辣推薦：白胡椒蟹／鹹蛋黃蟹、麥片蝦、海鮮皇炒飯。",
+        lat: 1.2895,
+        lng: 103.8445
+      },
+      {
+        id: "boon-tong-kee",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "河谷區",
+        name: "Boon Tong Kee @ River Valley",
+        queryName: "Boon Tong Kee River Valley",
+        address: "425 River Valley Rd",
+        hours: "每日 11:30–15:00、17:00–21:00",
+        note: "不辣必點：白切海南雞、脆皮豆腐，室內冷氣舒適適合合菜。",
+        lat: 1.2932,
+        lng: 103.8313
+      },
+      {
+        id: "ah-meng-zoo",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "Day 2 動物園",
+        name: "Ah Meng Restaurant",
+        queryName: "Ah Meng Restaurant Singapore Zoo",
+        address: "80 Mandai Lake Rd, Singapore Zoo",
+        hours: "週一至五 10:30–16:00、六日 10:00–16:30",
+        note: "Day 2 動物園午餐首選，有多款不辣飯麵、吹冷氣歇腳。",
+        lat: 1.4043,
+        lng: 103.7930
+      },
+      {
+        id: "mama-panda",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "Day 2 河川園",
+        name: "Mama Panda Kitchen",
+        queryName: "Mama Panda Kitchen River Wonders",
+        address: "80 Mandai Lake Rd, River Wonders",
+        hours: "每日 10:00–18:00",
+        note: "Day 2 大熊貓館旁，熊貓造型包子與點心小朋友超愛、完全不辣。",
+        lat: 1.4037,
+        lng: 103.7903
+      },
+      {
+        id: "putien-vivocity",
+        category: "餐廳",
+        group: "dining",
+        dayTag: "Day 3 怡豐城",
+        name: "PUTIEN VivoCity",
+        queryName: "PUTIEN VivoCity",
+        address: "1 HarbourFront Walk, #02-131/132",
+        hours: "每日 11:30–22:00",
+        note: "Day 3 聖淘沙出島晚餐首選，米其林福建菜清鮮不辣，老少咸宜。",
+        lat: 1.2644,
+        lng: 103.8222
+      },
+
+      // ==================== 每日早餐推薦 (8) ====================
+      {
+        id: "hong-lim-market",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 2 推薦",
+        name: "芳林巴剎與熟食中心",
+        queryName: "芳林巴剎與熟食中心 Hong Lim Market Food Centre",
+        address: "531A Upper Cross St",
+        hours: "07:00 起營業",
+        note: "不辣推薦：魚丸粿條湯、白炒蘿蔔糕，富麗華步行可達。",
+        lat: 1.2852,
+        lng: 103.8458
+      },
+      {
+        id: "yakun-far-east",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 3 推薦",
+        name: "亞坤咖椰吐司 遠東廣場總店",
+        queryName: "亞坤咖椰吐司 遠東廣場總店 Ya Kun Kaya Toast China Street",
+        address: "18 China St, #01-01",
+        hours: "約 07:30 開門",
+        note: "經典酥脆咖椰牛油吐司＋半熟蛋＋南洋咖啡／美祿，長輩小孩都愛。",
+        lat: 1.2830,
+        lng: 103.8482
+      },
+      {
+        id: "tong-ah",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 3 推薦",
+        name: "東亞餐室 Tong Ah Eating House",
+        queryName: "Tong Ah Eating House Keong Saik Rd",
+        address: "35 Keong Saik Rd.",
+        hours: "約 07:00 開門",
+        note: "老字號香脆薄片咖椰吐司與法式吐司，香甜不辣。",
+        lat: 1.2797,
+        lng: 103.8415
+      },
+      {
+        id: "zhen-zhen-porridge",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 4 推薦",
+        name: "真真粥品",
+        queryName: "真真粥品 Zhen Zhen Porridge Maxwell Food Centre",
+        address: "1 Kadayanallur St, #01-54 Maxwell Food Centre",
+        hours: "約 05:30 開賣",
+        note: "綿密廣東魚片粥／雞絲粥暖胃不辣，長輩與小朋友早晨首選。",
+        lat: 1.2805,
+        lng: 103.8445
+      },
+      {
+        id: "nanyang-old-coffee",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 4 推薦",
+        name: "南洋老咖啡 牛車水店",
+        queryName: "南洋老咖啡 Nanyang Old Coffee South Bridge Rd",
+        address: "268 South Bridge Rd",
+        hours: "早晨起營業（詳見現場公告）",
+        note: "有冷氣座位！適合阿公阿嬤舒適吃咖椰吐司喝南洋咖啡。",
+        lat: 1.2820,
+        lng: 103.8454
+      },
+      {
+        id: "toast-box-mbs",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 5 推薦",
+        name: "Toast Box 金沙購物商城 B2 食閣",
+        queryName: "Toast Box The Shoppes at Marina Bay Sands",
+        address: "2 Bayfront Ave, B2-01",
+        hours: "早晨起營業（依商場公告）",
+        note: "入住金沙下樓即達，吐司套餐與熱飲選擇豐富、方便省時。",
+        lat: 1.2842,
+        lng: 103.8588
+      },
+      {
+        id: "toast-box-jewel",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 6 早午餐",
+        name: "Toast Box 星耀樟宜",
+        queryName: "Toast Box Jewel Changi Airport",
+        address: "78 Airport Blvd., #B2-231 Jewel",
+        hours: "每日營業（依 Jewel 公告）",
+        note: "Day 6 返台前於星耀樟宜 B2 輕鬆享用最後一頓南洋早午餐。",
+        lat: 1.3601,
+        lng: 103.9896
+      },
+      {
+        id: "yakun-jewel",
+        category: "早餐",
+        group: "breakfast",
+        dayTag: "Day 6 早午餐",
+        name: "亞坤咖椰吐司 星耀樟宜",
+        queryName: "Ya Kun Kaya Toast Jewel Changi Airport",
+        address: "78 Airport Blvd., #B2-209 Jewel",
+        hours: "每日營業（依 Jewel 公告）",
+        note: "Day 6 搭機前再回味一次咖椰吐司，也可順手買罐咖椰醬帶回台。",
+        lat: 1.3599,
+        lng: 103.9901
+      },
+
+      // ==================== 大型超市 (3) ====================
+      {
+        id: "fairprice-chinatown-point",
+        category: "超市",
+        group: "market",
+        dayTag: "飯店斜對面",
+        name: "FairPrice Chinatown Point",
+        queryName: "FairPrice Chinatown Point",
+        address: "133 New Bridge Rd, #B1-01",
+        hours: "每日 08:00–23:00",
+        note: "唐城坊 B1、富麗華飯店斜對面！補齊八人份牛奶、水果、麵包與飲用水最方便。",
+        lat: 1.2854,
+        lng: 103.8447
+      },
+      {
+        id: "scarlett-flagship",
+        category: "超市",
+        group: "market",
+        dayTag: "24 小時",
+        name: "Scarlett Supermarket Flagship Store",
+        queryName: "Scarlett Supermarket People's Park Complex",
+        address: "1 Park Rd, #02-70 People's Park Complex",
+        hours: "24 小時營業",
+        note: "思家客旗艦店，珍珠坊 2 樓，24 小時隨時能買零食、飲料與宵夜。",
+        lat: 1.2842,
+        lng: 103.8427
+      },
+      {
+        id: "sheng-siong-chin-swee",
+        category: "超市",
+        group: "market",
+        dayTag: "24 小時",
+        name: "Sheng Siong Supermarket",
+        queryName: "Sheng Siong Supermarket Chin Swee Rd",
+        address: "52 Chin Swee Rd, #01-25",
+        hours: "24 小時營業",
+        note: "昇菘超市在地價格實惠、生鮮水果與大瓶鮮奶品項齊全，24 小時營業。",
+        lat: 1.2874,
+        lng: 103.8411
+      }
+    ];
+
     // ==================== 狀態管理 ====================
     const state = {
       activeTab: "itinerary",
+      ledgerSubTab: "entry", // entry | summary
       selectedDayFilter: "ALL",
+      selectedFoodCategory: "全部",
       selectedMapCategory: "全部",
       expenses: [],
       lastSyncedAt: null,
@@ -2036,6 +2827,18 @@
       syncLabel: document.getElementById("sync-label"),
       dayPills: document.getElementById("day-pills"),
       itineraryContainer: document.getElementById("itinerary-container"),
+      ledgerSubPills: document.getElementById("ledger-sub-pills"),
+      ledgerSubPanels: {
+        entry: document.getElementById("ledger-sub-entry"),
+        summary: document.getElementById("ledger-sub-summary")
+      },
+      foodMapPills: document.getElementById("food-map-pills"),
+      foodMapCount: document.getElementById("food-map-count"),
+      btnResetFoodMap: document.getElementById("btn-reset-food-map"),
+      foodMapEl: document.getElementById("food-map"),
+      foodDiningsList: document.getElementById("food-dinings-list"),
+      foodBreakfastsList: document.getElementById("food-breakfasts-list"),
+      foodMarketsList: document.getElementById("food-markets-list"),
       mapPills: document.getElementById("map-pills"),
       mapsContainer: document.getElementById("maps-container"),
       expenseForm: document.getElementById("expense-form"),
@@ -2067,7 +2870,7 @@
       tabPanels: {
         itinerary: document.getElementById("panel-itinerary"),
         ledger: document.getElementById("panel-ledger"),
-        summary: document.getElementById("panel-summary"),
+        food: document.getElementById("panel-food"),
         maps: document.getElementById("panel-maps")
       }
     };
@@ -2423,7 +3226,204 @@
       Object.entries(el.tabPanels).forEach(([key, panel]) => {
         panel.classList.toggle("active", key === tabName);
       });
+      if (tabName === "food") {
+        initFoodMapIfNeeded();
+        if (foodMap) {
+          setTimeout(() => {
+            foodMap.invalidateSize();
+            if (!foodMapHasFittedOnce) {
+              fitFoodMapBounds();
+              foodMapHasFittedOnce = true;
+            }
+          }, 80);
+        }
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchLedgerSubTab(subTab) {
+      state.ledgerSubTab = subTab;
+      const pills = el.ledgerSubPills.querySelectorAll(".subtab-pill");
+      pills.forEach((btn) => {
+        const isActive = btn.dataset.subtab === subTab;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+      Object.entries(el.ledgerSubPanels).forEach(([key, panel]) => {
+        panel.classList.toggle("active", key === subTab);
+      });
+    }
+
+    // ==================== 飲食分頁：互動地圖與清單 ====================
+    let foodMap = null;
+    let foodMarkerLayer = null;
+    let foodMapHasFittedOnce = false;
+    const foodMarkersById = new Map();
+
+    function buildFoodGoogleMapsUrl(spot) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name)}+${encodeURIComponent("新加坡")}`;
+    }
+
+    function renderFoodMapPills() {
+      el.foodMapPills.innerHTML = FOOD_CATEGORIES.map((cat) => `
+        <button type="button"
+          class="map-pill ${state.selectedFoodCategory === cat ? "active" : ""}"
+          data-food-cat="${escapeHtml(cat)}"
+          role="tab"
+          aria-selected="${state.selectedFoodCategory === cat}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+    }
+
+    function getFilteredFoodSpots() {
+      if (state.selectedFoodCategory === "全部") return FOOD_SPOTS;
+      return FOOD_SPOTS.filter((s) => s.category === state.selectedFoodCategory);
+    }
+
+    function initFoodMapIfNeeded() {
+      if (foodMap) return;
+      if (typeof window.L === "undefined") {
+        el.foodMapEl.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;color:#6c645a;font-size:0.84rem;font-weight:700;">
+            目前離線無法載入互動地圖圖磚，仍可直接點擊下方票卡的「開啟 Google 地圖」導航。
+          </div>
+        `;
+        return;
+      }
+
+      foodMap = L.map(el.foodMapEl, {
+        center: [1.286, 103.845],
+        zoom: 13,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(foodMap);
+
+      foodMarkerLayer = L.layerGroup().addTo(foodMap);
+      renderFoodMapMarkers();
+    }
+
+    function renderFoodMapMarkers() {
+      const spots = getFilteredFoodSpots();
+      el.foodMapCount.textContent = `顯示 ${spots.length} / 共 ${FOOD_SPOTS.length} 個地點`;
+
+      if (!foodMap || !foodMarkerLayer || typeof window.L === "undefined") return;
+
+      foodMarkerLayer.clearLayers();
+      foodMarkersById.clear();
+
+      for (const spot of spots) {
+        const icon = L.divIcon({
+          className: "food-marker-wrap",
+          html: `<div class="food-marker-dot food-marker-dot--${escapeHtml(spot.category)}" title="${escapeHtml(spot.name)}"></div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16],
+          popupAnchor: [0, -14]
+        });
+
+        const navUrl = buildFoodGoogleMapsUrl(spot);
+        const popupHtml = `
+          <div>
+            <span class="food-popup-cat food-popup-cat--${escapeHtml(spot.category)}">${escapeHtml(spot.category)}${spot.dayTag ? ` · ${escapeHtml(spot.dayTag)}` : ""}</span>
+            <h4 class="food-popup-title">${escapeHtml(spot.name)}</h4>
+            <div class="food-popup-meta">
+              <div><strong>地址：</strong>${escapeHtml(spot.address)}</div>
+              <div><strong>時間：</strong>${escapeHtml(spot.hours)}</div>
+            </div>
+            <div class="food-popup-note">${escapeHtml(spot.note)}</div>
+            <a class="food-popup-nav" href="${escapeHtml(navUrl)}" target="_blank" rel="noopener noreferrer">
+              在 Google 地圖開啟導航
+            </a>
+          </div>
+        `;
+
+        const marker = L.marker([spot.lat, spot.lng], { icon })
+          .bindPopup(popupHtml, { maxWidth: 265 });
+        marker.addTo(foodMarkerLayer);
+        foodMarkersById.set(spot.id, marker);
+      }
+    }
+
+    function fitFoodMapBounds() {
+      if (!foodMap || typeof window.L === "undefined") return;
+      const spots = getFilteredFoodSpots();
+      if (spots.length === 0) return;
+      if (spots.length === 1) {
+        foodMap.setView([spots[0].lat, spots[0].lng], 16);
+        return;
+      }
+      const bounds = L.latLngBounds(spots.map((s) => [s.lat, s.lng]));
+      foodMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 16 });
+    }
+
+    function focusFoodSpotOnMap(spotId) {
+      const spot = FOOD_SPOTS.find((s) => s.id === spotId);
+      if (!spot) return;
+
+      if (state.selectedFoodCategory !== "全部" && state.selectedFoodCategory !== spot.category) {
+        state.selectedFoodCategory = "全部";
+        renderFoodMapPills();
+        renderFoodMapMarkers();
+      }
+
+      initFoodMapIfNeeded();
+      el.foodMapEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+      if (foodMap) {
+        setTimeout(() => {
+          foodMap.invalidateSize();
+          foodMap.setView([spot.lat, spot.lng], 16, { animate: true });
+          const marker = foodMarkersById.get(spot.id);
+          if (marker) marker.openPopup();
+        }, 260);
+      }
+    }
+
+    function buildFoodCardHtml(spot) {
+      const gmapsUrl = buildFoodGoogleMapsUrl(spot);
+      return `
+        <article class="food-card">
+          <div class="food-card-top">
+            <div class="food-badges">
+              <span class="food-cat-badge food-cat-badge--${escapeHtml(spot.category)}">${escapeHtml(spot.category)}</span>
+              ${spot.dayTag ? `<span class="food-day-badge">${escapeHtml(spot.dayTag)}</span>` : ""}
+            </div>
+          </div>
+          <h3 class="food-title">${escapeHtml(spot.name)}</h3>
+          <div class="food-meta">
+            <div><strong>地址：</strong>${escapeHtml(spot.address)}</div>
+            <div><strong>營業：</strong>${escapeHtml(spot.hours)}</div>
+          </div>
+          <div class="food-tip">${escapeHtml(spot.note)}</div>
+          <div class="food-actions">
+            <button type="button" class="map-btn map-btn--pdf" data-focus-food-id="${escapeHtml(spot.id)}">
+              <span>地圖查看</span>
+            </button>
+            <a class="map-btn map-btn--gmaps" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>開啟 Google 地圖</span>
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFoodLists() {
+      const dinings = FOOD_SPOTS.filter((s) => s.group === "dining");
+      const breakfasts = FOOD_SPOTS.filter((s) => s.group === "breakfast");
+      const markets = FOOD_SPOTS.filter((s) => s.group === "market");
+
+      el.foodDiningsList.innerHTML = dinings.map(buildFoodCardHtml).join("");
+      el.foodBreakfastsList.innerHTML = breakfasts.map(buildFoodCardHtml).join("");
+      el.foodMarketsList.innerHTML = markets.map(buildFoodCardHtml).join("");
+      el.foodMapCount.textContent = `顯示 ${getFilteredFoodSpots().length} / 共 ${FOOD_SPOTS.length} 個地點`;
     }
 
     // ==================== 行程渲染 ====================
@@ -2966,8 +3966,16 @@
         el.inputDate.value = btn.dataset.logDate;
         state.pendingClientTxId = null;
         renderFormControls();
+        switchLedgerSubTab("entry");
         switchTab("ledger");
         el.inputItem.focus();
+      });
+
+      // 記帳子分頁切換（新增/明細 ↔ 分類總計）
+      el.ledgerSubPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".subtab-pill");
+        if (!btn) return;
+        switchLedgerSubTab(btn.dataset.subtab || "entry");
       });
 
       // 日期快捷按鈕
@@ -3046,6 +4054,33 @@
         handleDeleteExpense(btn.dataset.deleteId || "");
       });
 
+      // 飲食互動地圖分類篩選
+      el.foodMapPills.addEventListener("click", (e) => {
+        const pill = e.target.closest(".map-pill");
+        if (!pill) return;
+        state.selectedFoodCategory = pill.dataset.foodCat || "全部";
+        renderFoodMapPills();
+        initFoodMapIfNeeded();
+        renderFoodMapMarkers();
+        fitFoodMapBounds();
+      });
+
+      // 飲食互動地圖重置視野（顯示全部）
+      el.btnResetFoodMap.addEventListener("click", () => {
+        state.selectedFoodCategory = "全部";
+        renderFoodMapPills();
+        initFoodMapIfNeeded();
+        renderFoodMapMarkers();
+        fitFoodMapBounds();
+      });
+
+      // 飲食票卡「地圖查看」定位
+      el.tabPanels.food.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-focus-food-id]");
+        if (!btn) return;
+        focusFoodSpotOnMap(btn.dataset.focusFoodId || "");
+      });
+
       // 地圖區域篩選
       el.mapPills.addEventListener("click", (e) => {
         const pill = e.target.closest(".map-pill");
@@ -3061,6 +4096,8 @@
       loadCache();
       el.inputFxRate.value = String(getFxRateForCurrency(state.form.currency));
       renderItinerary();
+      renderFoodMapPills();
+      renderFoodLists();
       renderMaps();
       renderFormControls();
       updateTwdPreview();
